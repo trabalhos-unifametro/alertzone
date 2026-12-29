@@ -47,9 +47,7 @@ flutter build web --release --base-href / \
 - **Android APK (Release Artifact):** [`.github/workflows/android-apk.yml`](.github/workflows/android-apk.yml) gera o `.apk` release em tags `v*` ou via `workflow_dispatch`, publica como *artifact* e anexa automaticamente à *GitHub Release* em tags `v*`.
 
 ### Configurações externas obrigatórias
-- **GitHub Secrets:**
-  - `GEOCODING_KEY` (usado no Web e Android)
-  - `GOOGLE_SERVICES_JSON_BASE64` (obrigatório para o workflow Android, já que `android/app/google-services.json` fica no `.gitignore` — gere com `base64 -i android/app/google-services.json | tr -d '\n'`)
+- **GitHub Secrets:** `GEOCODING_KEY` (usado no Web e Android; `android/app/google-services.json` já é usado diretamente do repositório no build Android)
 - **GitHub Pages:** `Source: GitHub Actions` + domínio customizado `alertzone.rafaelleonan.com.br`
 - **Firebase Auth:** adicionar `alertzone.rafaelleonan.com.br` em *Authorized domains* (e cadastrar o SHA-1 da chave Android no app `com.rafaelleonan.alertzone` para Google Sign-In no APK)
 - **Google Cloud Console:** restringir a chave Google Maps JS (em `web/index.html`) por *HTTP Referrer* para `https://alertzone.rafaelleonan.com.br/*` (para o Android, prefira uma API key separada restrita por *Android apps*: pacote `com.rafaelleonan.alertzone` + SHA-1)
