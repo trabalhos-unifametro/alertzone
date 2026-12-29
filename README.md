@@ -41,15 +41,18 @@ flutter build web --release --base-href / \
   --dart-define=GEOCODING_API_KEY=SEU_TOKEN_AQUI
 ```
 
-## Deploy (GitHub Pages)
+## Deploy e Releases
 
-O workflow [`.github/workflows/deploy.yml`](.github/workflows/deploy.yml) publica automaticamente em `https://alertzone.rafaelleonan.com.br` a cada push na `main` (ou via `workflow_dispatch`), garantindo `CNAME`, `.nojekyll` e fallback SPA `404.html`.
+- **Web (GitHub Pages):** [`.github/workflows/deploy.yml`](.github/workflows/deploy.yml) publica automaticamente em `https://alertzone.rafaelleonan.com.br` a cada push na `main` (ou via `workflow_dispatch`), garantindo `CNAME`, `.nojekyll` e fallback SPA `404.html`.
+- **Android APK (Release Artifact):** [`.github/workflows/android-apk.yml`](.github/workflows/android-apk.yml) gera o `.apk` release em tags `v*` ou via `workflow_dispatch`, publica como *artifact* e anexa automaticamente à *GitHub Release* em tags `v*`.
 
 ### Configurações externas obrigatórias
-- **GitHub Secrets:** `GEOCODING_KEY`
+- **GitHub Secrets:**
+  - `GEOCODING_KEY` (usado no Web e Android)
+  - `GOOGLE_SERVICES_JSON_BASE64` (obrigatório para o workflow Android, já que `android/app/google-services.json` fica no `.gitignore` — gere com `base64 -i android/app/google-services.json | tr -d '\n'`)
 - **GitHub Pages:** `Source: GitHub Actions` + domínio customizado `alertzone.rafaelleonan.com.br`
-- **Firebase Auth:** adicionar `alertzone.rafaelleonan.com.br` em *Authorized domains*
-- **Google Cloud Console:** restringir a chave Google Maps JS (em `web/index.html`) por *HTTP Referrer* para `https://alertzone.rafaelleonan.com.br/*`
+- **Firebase Auth:** adicionar `alertzone.rafaelleonan.com.br` em *Authorized domains* (e cadastrar o SHA-1 da chave Android no app `com.rafaelleonan.alertzone` para Google Sign-In no APK)
+- **Google Cloud Console:** restringir a chave Google Maps JS (em `web/index.html`) por *HTTP Referrer* para `https://alertzone.rafaelleonan.com.br/*` (para o Android, prefira uma API key separada restrita por *Android apps*: pacote `com.rafaelleonan.alertzone` + SHA-1)
 
 ## Transparência de uso de IA
 
