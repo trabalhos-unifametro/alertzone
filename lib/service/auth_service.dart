@@ -25,9 +25,6 @@ class AuthService {
       if (kIsWeb) {
         GoogleAuthProvider googleProvider = GoogleAuthProvider();
         googleProvider.addScope('email');
-        googleProvider.setCustomParameters({
-          'login_hint': 'user@example.com',
-        });
         UserCredential userCredential = await _auth.signInWithPopup(googleProvider);
 
         if (userCredential.user != null) {
@@ -153,10 +150,21 @@ class AuthService {
 
   Future<String?> uploadProfileImage(XFile imageFile, String uid) async {
     try {
-      final file = File(imageFile.path);
-      final storageRef = _storage.ref().child('user_photos/$uid/${DateTime.now().millisecondsSinceEpoch}.jpg');
+      final storageRef = _storage
+          .ref()
+          .child('user_photos/$uid/${DateTime.now().millisecondsSinceEpoch}.jpg');
 
-      final uploadTask = storageRef.putFile(file);
+      final UploadTask uploadTask;
+      if (kIsWeb) {
+        final bytes = await imageFile.readAsBytes();
+        uploadTask = storageRef.putData(
+          bytes,
+          SettableMetadata(contentType: 'image/jpeg'),
+        );
+      } else {
+        final file = File(imageFile.path);
+        uploadTask = storageRef.putFile(file);
+      }
       final snapshot = await uploadTask.whenComplete(() {});
       final downloadUrl = await snapshot.ref.getDownloadURL();
 

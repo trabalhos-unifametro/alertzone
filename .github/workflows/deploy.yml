@@ -1,4 +1,4 @@
-name: Deploy Flutter Web - alertzone
+name: Deploy Flutter Web - AlertZone
 
 on:
   push:
@@ -6,17 +6,25 @@ on:
       - main
   workflow_dispatch:
 
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: "pages"
+  cancel-in-progress: false
+
 jobs:
-  build_and_deploy:
+  build:
     runs-on: ubuntu-latest
-    permissions:
-      contents: write
-      pages: write
-      id-token: write
 
     steps:
-      - uses: actions/checkout@v4
-      - uses: subosito/flutter-action@v2
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: Setup Flutter
+        uses: subosito/flutter-action@v2
         with:
           flutter-version: '3.38.3'
           channel: 'stable'
@@ -28,16 +36,33 @@ jobs:
         run: flutter pub get
 
       - name: Build Web Release
-        # DEV: flutter run --dart-define=GEOCODING_API_KEY=VALOR_AQUI
-        run: flutter build web --release --dart-define=GEOCODING_API_KEY=${{ secrets.GEOCODING_KEY }}
+        run: >
+          flutter build web --release --base-href /
+          --dart-define=APP_BASE_URL=https://alertzone.rafaelleonan.com.br
+          --dart-define=GEOCODING_API_KEY=${{ secrets.GEOCODING_KEY }}
 
-      - name: Fix 404 routing for GitHub Pages
-        run: cp ./build/web/index.html ./build/web/404.html
+      - name: Prepare GitHub Pages artifacts (CNAME, .nojekyll, 404.html)
+        run: |
+          cp ./CNAME ./build/web/CNAME
+          touch ./build/web/.nojekyll
+          cp ./build/web/index.html ./build/web/404.html
 
-      - name: Deploy to GitHub Pages
-        uses: peaceiris/actions-gh-pages@v3
+      - name: Configure Pages
+        uses: actions/configure-pages@v5
+
+      - name: Upload Pages Artifact
+        uses: actions/upload-pages-artifact@v3
         with:
-          github_token: ${{ secrets.GITHUB_TOKEN }}
-          publish_dir: ./build/web
-          publish_branch: gh-pages
-          cname: alertzone.help
+          path: ./build/web
+
+  deploy:
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    needs: build
+
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4

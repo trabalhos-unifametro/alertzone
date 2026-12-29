@@ -4,13 +4,21 @@ import 'package:url_launcher/url_launcher.dart';
 import '../theme/app_colors.dart';
 import 'max_width_container_web.dart';
 
+const String _appBaseUrl = String.fromEnvironment(
+  'APP_BASE_URL',
+  defaultValue: 'https://alertzone.rafaelleonan.com.br',
+);
+
 class TermsAcceptanceFooter extends StatelessWidget {
   final VoidCallback onAccept;
 
   const TermsAcceptanceFooter({super.key, required this.onAccept});
 
   void _launchUrl(String path, BuildContext context) async {
-    final url = Uri.parse('https://alertzone.help/$path');
+    final normalizedBase = _appBaseUrl.endsWith('/')
+        ? _appBaseUrl.substring(0, _appBaseUrl.length - 1)
+        : _appBaseUrl;
+    final url = Uri.parse('$normalizedBase/$path');
     if (await canLaunchUrl(url)) {
       await launchUrl(url, mode: LaunchMode.externalApplication);
     } else {
@@ -70,7 +78,7 @@ class TermsAcceptanceFooter extends StatelessWidget {
                 style: TextStyle(fontSize: 12, color: Colors.black87),
               ),
               InkWell(
-                onTap: () => _launchUrl('termos-de-service.pdf', context),
+                onTap: () => _launchUrl('termos-de-servico.pdf', context),
                 child: Text(
                   'Termos de Serviço',
                   style: TextStyle(

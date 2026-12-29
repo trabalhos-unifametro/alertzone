@@ -23,7 +23,8 @@
   <meta property="og:site_name" content="Alert Zone!">
   <meta property="og:title" content="AlertZone! Mapa de Ocorrências e Segurança">
   <meta property="og:description" content="AlertZone! Compartilhe e visualize ocorrências de segurança na sua região em tempo real.">
-  <meta property="og:image" content="https://alertzone.help/icons/social_share_image.png"> <meta property="og:url" content="https://alertzone.help/">
+  <meta property="og:image" content="https://alertzone.rafaelleonan.com.br/icons/social_share_image.png">
+  <meta property="og:url" content="https://alertzone.rafaelleonan.com.br/">
   <meta property="og:type" content="website">
 
   <!-- iOS meta tags & icons -->
@@ -47,15 +48,16 @@
                https://www.gstatic.com
                https://fonts.gstatic.com
                https://firestore.googleapis.com
+               https://firebasestorage.googleapis.com
                https://identitytoolkit.googleapis.com
                wss://* https://viacep.com.br
                https://*.googleusercontent.com
                http://*.googleusercontent.com
                https://*.googleapis.com;
     style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://accounts.google.com;
-    img-src 'self' data: https://maps.gstatic.com https://maps.googleapis.com https://www.google.com https://*.googleusercontent.com;
+    img-src 'self' data: blob: https://maps.gstatic.com https://maps.googleapis.com https://www.google.com https://*.googleusercontent.com https://firebasestorage.googleapis.com;
     font-src 'self' data: https://fonts.gstatic.com;
-    frame-src https://www.google.com https://maps.googleapis.com https://alertzone-01.firebaseapp.com;">
+    frame-src https://www.google.com https://maps.googleapis.com https://accounts.google.com https://alertzone-01.firebaseapp.com;">
 
     <!-- Favicon -->
   <link rel="icon" type="image/png" href="favicon.png"/>
