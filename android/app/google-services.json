@@ -1,0 +1,54 @@
+{
+  "project_info": {
+    "project_number": "655969621888",
+    "project_id": "alertzone-01",
+    "storage_bucket": "alertzone-01.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:655969621888:android:a45d5668140165b20c5365",
+        "android_client_info": {
+          "package_name": "com.rafaelleonan.alertzone"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "655969621888-aa7o4be2pjh2ndn4h3qvqf2pll3do34k.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.rafaelleonan.alertzone",
+            "certificate_hash": "6377a7a653f23133ad61fced692cf97185ecda13"
+          }
+        },
+        {
+          "client_id": "655969621888-9djf1guj2b5pcfr79a7t4qnaku34vj0b.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyB3x5iIs_YCrAoDkbZaouHVUd1T9OzCYLI"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "655969621888-9djf1guj2b5pcfr79a7t4qnaku34vj0b.apps.googleusercontent.com",
+              "client_type": 3
+            },
+            {
+              "client_id": "655969621888-qugc88rl02o63eqjmbd38rd9dsqtbt3l.apps.googleusercontent.com",
+              "client_type": 2,
+              "ios_info": {
+                "bundle_id": "com.rafaelleonan.alertzone"
+              }
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
