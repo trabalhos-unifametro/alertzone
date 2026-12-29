@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_svg/svg.dart';
 import 'package:go_router/go_router.dart';
 import '../theme/app_colors.dart';
+import '../theme/app_theme.dart';
 import 'max_width_container_web.dart';
 import 'right_sidebar_drawer.dart';
 
@@ -25,14 +27,17 @@ class AppShell extends StatelessWidget {
   Widget build(BuildContext context) {
     final GlobalKey<ScaffoldState> scaffoldKey = GlobalKey<ScaffoldState>();
 
-    return Title(
-      title: 'Alert Zone - $title',
-      color: AppColors.primary500,
-      child: Scaffold(
-        key: scaffoldKey,
-        endDrawer: const RightSidebarDrawer(),
-        appBar: AppBar(
-          backgroundColor: AppColors.primary500,
+    return AnnotatedRegion<SystemUiOverlayStyle>(
+      value: AppTheme.systemOverlayStyle,
+      child: Title(
+        title: 'Alert Zone - $title',
+        color: AppColors.primary500,
+        child: Scaffold(
+          key: scaffoldKey,
+          endDrawer: const RightSidebarDrawer(),
+          appBar: AppBar(
+            systemOverlayStyle: AppTheme.systemOverlayStyle,
+            backgroundColor: AppColors.primary500,
           shape: const RoundedRectangleBorder(
             borderRadius: BorderRadius.vertical(
               bottom: Radius.circular(10),
@@ -84,6 +89,7 @@ class AppShell extends StatelessWidget {
           },
         ),
       ),
+    ),
     );
   }
 }

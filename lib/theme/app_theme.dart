@@ -1,8 +1,18 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'app_colors.dart';
 
 class AppTheme {
+  static const SystemUiOverlayStyle systemOverlayStyle = SystemUiOverlayStyle(
+    statusBarColor: Color(0xFF4268B3),
+    statusBarIconBrightness: Brightness.light,
+    statusBarBrightness: Brightness.dark,
+    systemNavigationBarColor: Color(0xFF4268B3),
+    systemNavigationBarIconBrightness: Brightness.light,
+    systemNavigationBarDividerColor: Colors.transparent,
+    systemNavigationBarContrastEnforced: true,
+  );
   static final ColorScheme lightColorScheme = ColorScheme.fromSeed(
     seedColor: AppColors.primary500,
     brightness: Brightness.light,
@@ -17,6 +27,7 @@ class AppTheme {
       backgroundColor: lightColorScheme.primary,
       foregroundColor: lightColorScheme.onPrimary,
       elevation: 0,
+      systemOverlayStyle: systemOverlayStyle,
     ),
     elevatedButtonTheme: ElevatedButtonThemeData(
       style: ElevatedButton.styleFrom(
