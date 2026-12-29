@@ -46,11 +46,35 @@ flutter build web --release --base-href / \
 - **Web (GitHub Pages):** [`.github/workflows/deploy.yml`](.github/workflows/deploy.yml) publica automaticamente em `https://alertzone.rafaelleonan.com.br` a cada push na `main` (ou via `workflow_dispatch`), garantindo `CNAME`, `.nojekyll` e fallback SPA `404.html`.
 - **Android APK (Release Artifact):** [`.github/workflows/android-apk.yml`](.github/workflows/android-apk.yml) gera o `.apk` release em tags `v*` ou via `workflow_dispatch`, publica como *artifact* e anexa automaticamente à *GitHub Release* em tags `v*`.
 
-### Configurações externas obrigatórias
-- **GitHub Secrets:** `GEOCODING_KEY` (usado no Web e Android; `android/app/google-services.json` já é usado diretamente do repositório no build Android)
-- **GitHub Pages:** `Source: GitHub Actions` + domínio customizado `alertzone.rafaelleonan.com.br`
-- **Firebase Auth:** adicionar `alertzone.rafaelleonan.com.br` em *Authorized domains* (e cadastrar o SHA-1 da chave Android no app `com.rafaelleonan.alertzone` para Google Sign-In no APK)
-- **Google Cloud Console:** restringir a chave Google Maps JS (em `web/index.html`) por *HTTP Referrer* para `https://alertzone.rafaelleonan.com.br/*` (para o Android, prefira uma API key separada restrita por *Android apps*: pacote `com.rafaelleonan.alertzone` + SHA-1)
+### Configurações externas obrigatórias (Google Cloud Console & Firebase)
+
+- **GitHub Secrets:**
+  - `GEOCODING_KEY`: usado em `--dart-define=GEOCODING_API_KEY` (Web e Android).
+  - `MAPS_WEB_API_KEY` *(opcional/recomendado)*: se cadastrado, o workflow `deploy.yml` injeta essa chave no script `maps/api/js` de `build/web/index.html`, permitindo separar a chave Web da chave Android.
+- **GitHub Pages:** `Source: GitHub Actions` + domínio customizado `alertzone.rafaelleonan.com.br` + *Enforce HTTPS*.
+- **Firebase Auth:**
+  - Adicionar `alertzone.rafaelleonan.com.br` em **Authentication → Settings → Authorized domains**.
+  - Cadastrar o **SHA-1** (e SHA-256) da chave Android no app `com.rafaelleonan.alertzone` (**Project Settings → Your apps → Android**) para o Google Sign-In funcionar no APK.
+- **Google Maps Platform (Web vs Android):**
+  > **Importante:** uma API Key no Google Cloud só aceita **um** tipo de restrição de aplicação (ou *Websites/HTTP referrers* **ou** *Android apps*). Se a mesma chave for restringida para Web, o mapa no APK Android falhará; se restringida para Android, o mapa Web (`https://alertzone.rafaelleonan.com.br`) retornará `RefererNotAllowedMapError`.
+  - **Chave Web (`MAPS_WEB_API_KEY` / `web/index.html`):**
+    - APIs habilitadas: *Maps JavaScript API*, *Places API*, *Geocoding API*.
+    - Application restrictions → *Websites*: incluir `https://alertzone.rafaelleonan.com.br/*`, `https://alertzone.rafaelleonan.com.br` e `http://localhost:*/*` (dev).
+  - **Chave Android (`android/app/src/main/AndroidManifest.xml`):**
+    - APIs habilitadas: *Maps SDK for Android*.
+    - Application restrictions → *Android apps*:
+      - **Package name:** `com.rafaelleonan.alertzone`
+      - **SHA-1 fingerprint:** obtenha localmente com:
+        ```bash
+        # Opção 1 — via Gradle (exibe debug e release)
+        cd android && ./gradlew signingReport
+
+        # Opção 2 — keystore debug padrão do Android SDK
+        keytool -list -v -keystore ~/.android/debug.keystore -alias androiddebugkey -storepass android -keypass android
+
+        # Opção 3 — keystore de release (quando configurada)
+        keytool -list -v -keystore /caminho/para/release.jks -alias SEU_ALIAS
+        ```
 
 ## Transparência de uso de IA
 

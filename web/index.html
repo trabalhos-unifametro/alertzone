@@ -1,50 +1,66 @@
 <!DOCTYPE html>
-<html>
+<html lang="pt-BR">
 <head>
-  <!--
-    If you are serving your web app in a path other than the root, change the
-    href value below to reflect the base path you are serving from.
-
-    The path provided below has to start and end with a slash "/" in order for
-    it to work correctly.
-
-    For more details:
-    * https://developer.mozilla.org/en-US/docs/Web/HTML/Element/base
-
-    This is a placeholder for base href that will be replaced by the value of
-    the `--base-href` argument provided to `flutter build`.
-  -->
-<!--  <base href="$FLUTTER_BASE_HREF">-->
   <base href="/">
 
   <meta charset="UTF-8">
   <meta content="IE=Edge" http-equiv="X-UA-Compatible">
-  <meta name="description" content="AlertZone! Compartilhe e visualize ocorrências de segurança na sua região em tempo real.">
-  <meta property="og:site_name" content="Alert Zone!">
-  <meta property="og:title" content="AlertZone! Mapa de Ocorrências e Segurança">
-  <meta property="og:description" content="AlertZone! Compartilhe e visualize ocorrências de segurança na sua região em tempo real.">
-  <meta property="og:image" content="https://alertzone.rafaelleonan.com.br/icons/social_share_image.png">
-  <meta property="og:url" content="https://alertzone.rafaelleonan.com.br/">
-  <meta property="og:type" content="website">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#4268B3">
 
-  <!-- iOS meta tags & icons -->
+  <title>AlertZone — Mapa Colaborativo de Ocorrências e Segurança</title>
+  <meta name="description" content="AlertZone: compartilhe e visualize ocorrências de segurança e alertas urbanos na sua região em tempo real no mapa interativo.">
+  <meta name="robots" content="index, follow">
+  <link rel="canonical" href="https://alertzone.rafaelleonan.com.br/">
+
+  <!-- Open Graph -->
+  <meta property="og:locale" content="pt_BR">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="AlertZone">
+  <meta property="og:title" content="AlertZone — Mapa Colaborativo de Ocorrências e Segurança">
+  <meta property="og:description" content="Compartilhe e visualize ocorrências de segurança na sua região em tempo real.">
+  <meta property="og:url" content="https://alertzone.rafaelleonan.com.br/">
+  <meta property="og:image" content="https://alertzone.rafaelleonan.com.br/icons/social_share_image.png">
+  <meta property="og:image:alt" content="AlertZone — Mapa de Ocorrências e Segurança">
+
+  <!-- Twitter Cards -->
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="AlertZone — Mapa Colaborativo de Ocorrências e Segurança">
+  <meta name="twitter:description" content="Compartilhe e visualize ocorrências de segurança na sua região em tempo real.">
+  <meta name="twitter:image" content="https://alertzone.rafaelleonan.com.br/icons/social_share_image.png">
+
+  <!-- Structured Data (JSON-LD) -->
+  <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "WebApplication",
+      "name": "AlertZone",
+      "url": "https://alertzone.rafaelleonan.com.br/",
+      "description": "Aplicação web e mobile para mapeamento colaborativo de ocorrências de segurança urbana em tempo real.",
+      "applicationCategory": "NavigationApplication",
+      "operatingSystem": "Web, Android",
+      "inLanguage": "pt-BR",
+      "image": "https://alertzone.rafaelleonan.com.br/icons/social_share_image.png",
+      "author": {
+        "@type": "Person",
+        "name": "Rafael Leonan",
+        "url": "https://rafaelleonan.com.br"
+      }
+    }
+  </script>
+
+  <!-- iOS / PWA meta tags & icons -->
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black">
-  <meta name="apple-mobile-web-app-title" content="alertzone">
+  <meta name="apple-mobile-web-app-title" content="AlertZone">
   <link rel="apple-touch-icon" href="icons/Icon-192.png">
-<!--  <meta http-equiv="Content-Security-Policy" content="-->
-<!--    default-src 'self' https://*;-->
-<!--    script-src 'self' 'unsafe-inline' 'unsafe-eval' https://maps.googleapis.com https://*.googleapis.com;-->
-<!--    style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://*.googleapis.com;-->
-<!--    img-src 'self' data: https://maps.gstatic.com https://*.googleapis.com;-->
-<!--    font-src 'self' data: https://fonts.gstatic.com;-->
-<!--    connect-src 'self' wss://* https://*;"-->
-<!--  >-->
-    <meta http-equiv="Content-Security-Policy" content="
+
+  <meta http-equiv="Content-Security-Policy" content="
     default-src 'self';
-    script-src 'self' 'unsafe-inline' 'unsafe-eval' https://maps.googleapis.com https://www.gstatic.com https://accounts.google.com https://apis.google.com;
+    script-src 'self' 'unsafe-inline' 'unsafe-eval' https://maps.googleapis.com https://maps.gstatic.com https://*.googleapis.com https://www.gstatic.com https://accounts.google.com https://apis.google.com;
     connect-src 'self'
                https://maps.googleapis.com
+               https://maps.gstatic.com
                https://www.gstatic.com
                https://fonts.gstatic.com
                https://firestore.googleapis.com
@@ -55,17 +71,15 @@
                http://*.googleusercontent.com
                https://*.googleapis.com;
     style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://accounts.google.com;
-    img-src 'self' data: blob: https://maps.gstatic.com https://maps.googleapis.com https://www.google.com https://*.googleusercontent.com https://firebasestorage.googleapis.com;
+    img-src 'self' data: blob: https://maps.gstatic.com https://*.gstatic.com https://maps.googleapis.com https://*.googleapis.com https://www.google.com https://*.google.com https://*.ggpht.com https://*.googleusercontent.com https://firebasestorage.googleapis.com;
     font-src 'self' data: https://fonts.gstatic.com;
     frame-src https://www.google.com https://maps.googleapis.com https://accounts.google.com https://alertzone-01.firebaseapp.com;">
 
-    <!-- Favicon -->
+  <!-- Favicon -->
   <link rel="icon" type="image/png" href="favicon.png"/>
   <meta name="google-signin-client_id"
       content="655969621888-9djf1guj2b5pcfr79a7t4qnaku34vj0b.apps.googleusercontent.com">
 
-
-    <title>AlertZone! Mapa de Ocorrências</title>
   <link rel="manifest" href="manifest.json">
 </head>
 <body>

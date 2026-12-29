@@ -83,7 +83,9 @@ class _LoginScreenState extends State<LoginScreen> {
                   ),
 
                   Container(
-                    height: MediaQuery.of(context).size.height * 0.65,
+                    constraints: BoxConstraints(
+                      minHeight: MediaQuery.of(context).size.height * 0.65,
+                    ),
                     width: double.infinity,
                     decoration: const BoxDecoration(
                       color: Colors.white,
@@ -91,8 +93,16 @@ class _LoginScreenState extends State<LoginScreen> {
                         topLeft: Radius.circular(100),
                       ),
                     ),
-                    child: Padding(
-                      padding: const EdgeInsets.all(30.0),
+                    child: SafeArea(
+                      top: false,
+                      bottom: true,
+                      child: Padding(
+                        padding: EdgeInsets.fromLTRB(
+                          30.0,
+                          30.0,
+                          30.0,
+                          30.0 + MediaQuery.of(context).viewPadding.bottom,
+                        ),
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.stretch,
                         children: <Widget>[
@@ -192,6 +202,7 @@ class _LoginScreenState extends State<LoginScreen> {
                           ),
                         ],
                       ),
+                    ),
                     ),
                   ),
                 ],

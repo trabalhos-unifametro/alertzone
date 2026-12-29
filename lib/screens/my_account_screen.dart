@@ -146,8 +146,13 @@ class _MyAccountScreenState extends State<MyAccountScreen> {
       return const Center(child: CircularProgressIndicator());
     }
 
-    return SingleChildScrollView(
-      padding: const EdgeInsets.all(20.0),
+    final double bottomInset = MediaQuery.of(context).viewPadding.bottom;
+
+    return SafeArea(
+      top: false,
+      bottom: true,
+      child: SingleChildScrollView(
+      padding: EdgeInsets.fromLTRB(20.0, 20.0, 20.0, 24.0 + bottomInset),
       child: Column(
         children: <Widget>[
           Center(
@@ -210,6 +215,7 @@ class _MyAccountScreenState extends State<MyAccountScreen> {
             style: TextStyle(fontSize: 12, color: Colors.grey),
           ),
         ],
+      ),
       ),
     );
   }

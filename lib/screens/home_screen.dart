@@ -486,6 +486,7 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 
   Widget _buildGoogleMap({required Set<Marker> markers, required Set<Polygon> polygons}) {
+    final double bottomInset = MediaQuery.of(context).viewPadding.bottom;
     return GoogleMap(
       onMapCreated: _onMapCreated,
       initialCameraPosition: _currentPosition != null
@@ -496,7 +497,7 @@ class _HomeScreenState extends State<HomeScreen> {
       compassEnabled: true,
       markers: markers,
       polygons: polygons,
-      padding: const EdgeInsets.only(bottom: 80.0),
+      padding: EdgeInsets.only(bottom: 80.0 + bottomInset),
     );
   }
 }

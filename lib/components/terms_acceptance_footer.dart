@@ -23,17 +23,18 @@ class TermsAcceptanceFooter extends StatelessWidget {
       await launchUrl(url, mode: LaunchMode.externalApplication);
     } else {
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text("Não foi possível abrir esse link!")),
+        const SnackBar(content: Text("Não foi possível abrir esse link!")),
       );
     }
   }
 
   @override
   Widget build(BuildContext context) {
+    final double bottomInset = MediaQuery.of(context).viewPadding.bottom;
+
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 12.0),
       decoration: BoxDecoration(
-        color: Theme.of(context).colorScheme.surfaceVariant.withOpacity(0.9),
+        color: Theme.of(context).colorScheme.surfaceVariant.withOpacity(0.95),
         borderRadius: const BorderRadius.only(
           topLeft: Radius.circular(16.0),
           topRight: Radius.circular(16.0),
@@ -46,70 +47,78 @@ class TermsAcceptanceFooter extends StatelessWidget {
           ),
         ],
       ),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Row(
-            mainAxisAlignment: MainAxisAlignment.center,
+      child: SafeArea(
+        top: false,
+        bottom: true,
+        child: Padding(
+          padding: EdgeInsets.fromLTRB(
+            16.0,
+            12.0,
+            16.0,
+            16.0 + (bottomInset > 0 ? 8.0 : 0.0),
+          ),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              const Text(
-                'Ao prosseguir, você concorda com a nossa ',
-                style: TextStyle(fontSize: 12, color: Colors.black87),
+              Wrap(
+                alignment: WrapAlignment.center,
+                crossAxisAlignment: WrapCrossAlignment.center,
+                children: [
+                  const Text(
+                    'Ao prosseguir, você concorda com a nossa ',
+                    style: TextStyle(fontSize: 12, color: Colors.black87),
+                  ),
+                  InkWell(
+                    onTap: () => _launchUrl('politica-e-privacidade.pdf', context),
+                    child: Text(
+                      'Política de Privacidade',
+                      style: TextStyle(
+                        fontSize: 12,
+                        color: Theme.of(context).colorScheme.primary,
+                        decoration: TextDecoration.underline,
+                      ),
+                    ),
+                  ),
+                  const Text(
+                    ' e nossos ',
+                    style: TextStyle(fontSize: 12, color: Colors.black87),
+                  ),
+                  InkWell(
+                    onTap: () => _launchUrl('termos-de-servico.pdf', context),
+                    child: Text(
+                      'Termos de Serviço',
+                      style: TextStyle(
+                        fontSize: 12,
+                        color: Theme.of(context).colorScheme.primary,
+                        decoration: TextDecoration.underline,
+                      ),
+                    ),
+                  ),
+                  const Text('.', style: TextStyle(fontSize: 12, color: Colors.black87)),
+                ],
               ),
-              InkWell(
-                onTap: () => _launchUrl('politica-e-privacidade.pdf', context),
-                child: Text(
-                  'Política de Privacidade',
-                  style: TextStyle(
-                    fontSize: 12,
-                    color: Theme.of(context).colorScheme.primary,
-                    decoration: TextDecoration.underline,
+              const SizedBox(height: 12),
+              MaxWidthContainerWeb(
+                child: ElevatedButton(
+                  onPressed: onAccept,
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: AppColors.primary500,
+                    padding: const EdgeInsets.symmetric(vertical: 12),
+                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+                  ),
+                  child: const Padding(
+                    padding: EdgeInsets.symmetric(horizontal: 20.0, vertical: 8.0),
+                    child: Text(
+                      'Aceitar e Continuar',
+                      style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold),
+                    ),
                   ),
                 ),
               ),
             ],
           ),
-          Row(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              const Text(
-                'e nossos ',
-                style: TextStyle(fontSize: 12, color: Colors.black87),
-              ),
-              InkWell(
-                onTap: () => _launchUrl('termos-de-servico.pdf', context),
-                child: Text(
-                  'Termos de Serviço',
-                  style: TextStyle(
-                    fontSize: 12,
-                    color: Theme.of(context).colorScheme.primary,
-                    decoration: TextDecoration.underline,
-                  ),
-                ),
-              ),
-              const Text('.', style: TextStyle(fontSize: 12, color: Colors.black87)),
-            ],
-          ),
-          const SizedBox(height: 12),
-          MaxWidthContainerWeb(
-            child: ElevatedButton(
-              onPressed: onAccept,
-              style: ElevatedButton.styleFrom(
-                backgroundColor: AppColors.primary500,
-                padding: const EdgeInsets.symmetric(vertical: 12),
-                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
-              ),
-              child: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 20.0, vertical: 8.0),
-                child: const Text(
-                  'Aceitar e Continuar',
-                  style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold),
-                ),
-              )
-            ),
-          ),
-        ],
+        ),
       ),
     );
   }

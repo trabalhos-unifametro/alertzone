@@ -17,8 +17,13 @@ class RightSidebarDrawer extends StatelessWidget {
   Widget build(BuildContext context) {
     final AuthService authService = AuthService();
 
+    final double bottomInset = MediaQuery.of(context).viewPadding.bottom;
+
     return Drawer(
-      child: Column(
+      child: SafeArea(
+        top: false,
+        bottom: true,
+        child: Column(
         children: <Widget>[
           StreamBuilder<User?>(
             stream: authService.authStateChanges(),
@@ -105,8 +110,9 @@ class RightSidebarDrawer extends StatelessWidget {
               GoRouter.of(context).goNamed('login');
             },
           ),
-          const SizedBox(height: 20),
+          SizedBox(height: 16 + bottomInset),
         ],
+      ),
       ),
     );
   }

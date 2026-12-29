@@ -50,16 +50,22 @@ class _OccurrencesListScreenState extends State<OccurrencesListScreen> {
 
         final List<DocumentSnapshot> ocorrencias = snapshot.data!.docs;
 
-        return ListView.builder(
-          padding: const EdgeInsets.all(15.0),
-          itemCount: ocorrencias.length,
-          itemBuilder: (context, index) {
-            final doc = ocorrencias[index];
-            return OcurrenceCard(
-              docId: doc.id,
-              item: doc.data() as Map<String, dynamic>,
-            );
-          },
+        final double bottomInset = MediaQuery.of(context).viewPadding.bottom;
+
+        return SafeArea(
+          top: false,
+          bottom: true,
+          child: ListView.builder(
+            padding: EdgeInsets.fromLTRB(15.0, 15.0, 15.0, 20.0 + bottomInset),
+            itemCount: ocorrencias.length,
+            itemBuilder: (context, index) {
+              final doc = ocorrencias[index];
+              return OcurrenceCard(
+                docId: doc.id,
+                item: doc.data() as Map<String, dynamic>,
+              );
+            },
+          ),
         );
       },
     );

@@ -697,22 +697,30 @@ class _RegisterOccurrenceScreenState extends State<RegisterOccurrenceScreen> {
               ),
               const SizedBox(height: 30),
             ],
-            SizedBox(
-              width: double.infinity,
-              child: ElevatedButton(
-                onPressed: _isLoading ? null : _registerOccurrence,
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: const Color(0xFF4268b3),
-                  foregroundColor: Colors.white,
-                  padding: const EdgeInsets.symmetric(vertical: 15),
-                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+            SafeArea(
+              top: false,
+              bottom: true,
+              child: Padding(
+                padding: EdgeInsets.only(
+                  bottom: 24.0 + MediaQuery.of(context).viewPadding.bottom,
                 ),
-                child: _isLoading
-                    ? const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(color: Colors.white, strokeWidth: 2))
-                    : Text(isEditing ? 'ATUALIZAR' : 'REGISTRAR', style: const TextStyle(fontSize: 18)),
+                child: SizedBox(
+                  width: double.infinity,
+                  child: ElevatedButton(
+                    onPressed: _isLoading ? null : _registerOccurrence,
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: const Color(0xFF4268b3),
+                      foregroundColor: Colors.white,
+                      padding: const EdgeInsets.symmetric(vertical: 15),
+                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+                    ),
+                    child: _isLoading
+                        ? const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(color: Colors.white, strokeWidth: 2))
+                        : Text(isEditing ? 'ATUALIZAR' : 'REGISTRAR', style: const TextStyle(fontSize: 18)),
+                  ),
+                ),
               ),
             ),
-            const SizedBox(height: 50),
           ],
         ),
       ),
