@@ -37,10 +37,27 @@ jobs:
       - name: Install Dependencies
         run: flutter pub get
 
+      - name: Decode Android Release Keystore
+        env:
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+        run: |
+          if [ -n "$ANDROID_KEYSTORE_BASE64" ]; then
+            KEYSTORE_PATH="${{ runner.temp }}/alertzone-release.jks"
+            echo "$ANDROID_KEYSTORE_BASE64" | tr -d '\n\r ' | base64 --decode > "$KEYSTORE_PATH"
+            echo "KEYSTORE_FILE=$KEYSTORE_PATH" >> "$GITHUB_ENV"
+            echo "Release keystore decodificada em $KEYSTORE_PATH"
+          else
+            echo "::warning::ANDROID_KEYSTORE_BASE64 não definido — fallback para signingConfigs.debug"
+          fi
+
       - name: Build Android APK (Release)
         env:
           APP_BASE_URL: ${{ inputs.app_base_url || 'https://alertzone.rafaelleonan.com.br' }}
           GEOCODING_API_KEY: ${{ secrets.GEOCODING_KEY }}
+          KEYSTORE_FILE: ${{ env.KEYSTORE_FILE }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_STORE_PASSWORD: ${{ secrets.ANDROID_KEY_STORE_PASSWORD }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
         run: >
           flutter build apk --release
           --dart-define=APP_BASE_URL=${APP_BASE_URL}
@@ -49,12 +66,27 @@ jobs:
       - name: Prepare APK filename
         id: apk
         run: |
+          if [ ! -f build/app/outputs/flutter-apk/app-release.apk ]; then
+            echo "::error::APK assinado (app-release.apk) não encontrado."
+            ls -la build/app/outputs/flutter-apk/ || true
+            exit 1
+          fi
           VERSION="${GITHUB_REF_NAME:-dev}"
           SAFE_VERSION=$(echo "$VERSION" | tr '/' '-')
           TARGET="build/app/outputs/flutter-apk/alertzone-${SAFE_VERSION}.apk"
           cp build/app/outputs/flutter-apk/app-release.apk "$TARGET"
           echo "path=$TARGET" >> "$GITHUB_OUTPUT"
           echo "artifact_name=alertzone-apk-${SAFE_VERSION}" >> "$GITHUB_OUTPUT"
+
+      - name: Verify APK Signature
+        run: |
+          APK_PATH="${{ steps.apk.outputs.path }}"
+          APKSIGNER=$(find "${ANDROID_SDK_ROOT:-$ANDROID_HOME}/build-tools" -name apksigner 2>/dev/null | sort -V | tail -n 1)
+          if [ -n "$APKSIGNER" ]; then
+            "$APKSIGNER" verify --print-certs "$APK_PATH"
+          else
+            keytool -printcert -jarfile "$APK_PATH"
+          fi
 
       - name: Upload APK Artifact
         uses: actions/upload-artifact@v4
@@ -70,3 +102,7 @@ jobs:
         with:
           files: ${{ steps.apk.outputs.path }}
           generate_release_notes: true
+
+      - name: Cleanup Temporary Keystore
+        if: always()
+        run: rm -f "${{ runner.temp }}/alertzone-release.jks"

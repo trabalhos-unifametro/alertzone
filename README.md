@@ -51,6 +51,11 @@ flutter build web --release --base-href / \
 - **GitHub Secrets:**
   - `GEOCODING_KEY`: usado em `--dart-define=GEOCODING_API_KEY` (Web e Android).
   - `MAPS_WEB_API_KEY` *(opcional/recomendado)*: se cadastrado, o workflow `deploy.yml` injeta essa chave no script `maps/api/js` de `build/web/index.html`, permitindo separar a chave Web da chave Android.
+  - Assinatura de release Android (`android-apk.yml` — quando ausentes, faz fallback para `debug`):
+    - `ANDROID_KEYSTORE_BASE64`: conteúdo da keystore `.jks` codificado em base64 (`base64 -i release.jks | tr -d '\n'`).
+    - `ANDROID_KEY_ALIAS`: alias da chave na keystore.
+    - `ANDROID_KEY_STORE_PASSWORD`: senha da keystore.
+    - `ANDROID_KEY_PASSWORD`: senha da chave privada.
 - **GitHub Pages:** `Source: GitHub Actions` + domínio customizado `alertzone.rafaelleonan.com.br` + *Enforce HTTPS*.
 - **Firebase Auth:**
   - Adicionar `alertzone.rafaelleonan.com.br` em **Authentication → Settings → Authorized domains**.
