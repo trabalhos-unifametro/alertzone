@@ -50,7 +50,8 @@ flutter build web --release --base-href / \
 
 - **GitHub Secrets:**
   - `GEOCODING_KEY`: usado em `--dart-define=GEOCODING_API_KEY` (Web e Android).
-  - `MAPS_WEB_API_KEY` *(opcional/recomendado)*: se cadastrado, o workflow `deploy.yml` injeta essa chave no script `maps/api/js` de `build/web/index.html`, permitindo separar a chave Web da chave Android.
+  - `MAPS_WEB_API_KEY` *(obrigatório no deploy Web)*: injetada pelo `deploy.yml` no placeholder `__MAPS_WEB_API_KEY__` de `build/web/index.html`.
+  - `MAPS_ANDROID_API_KEY` *(obrigatório no build Android)*: injetada pelo `android-apk.yml` (ou via `android/local.properties` localmente) no placeholder `${MAPS_ANDROID_API_KEY}` de `AndroidManifest.xml`.
   - Assinatura de release Android (`android-apk.yml` — quando ausentes, faz fallback para `debug`):
     - `ANDROID_KEYSTORE_BASE64`: conteúdo da keystore `.jks` codificado em base64 (`base64 -i release.jks | tr -d '\n'`).
     - `ANDROID_KEY_ALIAS`: alias da chave na keystore.

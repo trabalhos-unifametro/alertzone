@@ -10,6 +10,13 @@ plugins {
     id("dev.flutter.flutter-gradle-plugin")
 }
 
+val localProperties = Properties().apply {
+    val propsFile = rootProject.file("local.properties")
+    if (propsFile.exists()) {
+        propsFile.inputStream().use { load(it) }
+    }
+}
+
 val keyProperties = Properties().apply {
     val propsFile = rootProject.file("key.properties")
     if (propsFile.exists()) {
@@ -21,6 +28,12 @@ fun signingProp(envName: String, propName: String): String? =
     System.getenv(envName)?.takeIf { it.isNotBlank() }
         ?: (project.findProperty(envName) as String?)?.takeIf { it.isNotBlank() }
         ?: keyProperties.getProperty(propName)?.takeIf { it.isNotBlank() }
+
+val mapsAndroidApiKey: String =
+    System.getenv("MAPS_ANDROID_API_KEY")?.takeIf { it.isNotBlank() }
+        ?: (project.findProperty("MAPS_ANDROID_API_KEY") as String?)?.takeIf { it.isNotBlank() }
+        ?: localProperties.getProperty("MAPS_ANDROID_API_KEY")?.takeIf { it.isNotBlank() }
+        ?: ""
 
 val releaseKeystorePath = signingProp("KEYSTORE_FILE", "storeFile")
 val releaseKeyAlias = signingProp("ANDROID_KEY_ALIAS", "keyAlias")
@@ -56,6 +69,7 @@ android {
         targetSdk = flutter.targetSdkVersion
         versionCode = flutter.versionCode
         versionName = flutter.versionName
+        manifestPlaceholders["MAPS_ANDROID_API_KEY"] = mapsAndroidApiKey
     }
 
     signingConfigs {

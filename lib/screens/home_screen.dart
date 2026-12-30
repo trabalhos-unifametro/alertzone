@@ -493,7 +493,7 @@ class _HomeScreenState extends State<HomeScreen> {
           ? CameraPosition(target: _currentPosition!, zoom: 12.0)
           : _initialCameraPosition,
       mapType: MapType.normal,
-      myLocationEnabled: _currentPosition != _fortalezaLocation,
+      myLocationEnabled: _currentPosition != null && _currentPosition != _fortalezaLocation,
       compassEnabled: true,
       markers: markers,
       polygons: polygons,

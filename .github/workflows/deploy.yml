@@ -41,13 +41,15 @@ jobs:
           --dart-define=APP_BASE_URL=https://alertzone.rafaelleonan.com.br
           --dart-define=GEOCODING_API_KEY=${{ secrets.GEOCODING_KEY }}
 
-      - name: Inject Maps Web API Key (if secret MAPS_WEB_API_KEY is set)
+      - name: Inject Maps Web API Key
         env:
           MAPS_WEB_API_KEY: ${{ secrets.MAPS_WEB_API_KEY }}
         run: |
-          if [ -n "$MAPS_WEB_API_KEY" ]; then
-            sed -i "s|maps/api/js?key=[^&]*|maps/api/js?key=${MAPS_WEB_API_KEY}|g" ./build/web/index.html
+          if [ -z "$MAPS_WEB_API_KEY" ]; then
+            echo "::error::Secret MAPS_WEB_API_KEY não configurado em Settings > Secrets and variables > Actions."
+            exit 1
           fi
+          sed -i "s|__MAPS_WEB_API_KEY__|${MAPS_WEB_API_KEY}|g" ./build/web/index.html
 
       - name: Prepare GitHub Pages artifacts (CNAME, .nojekyll, 404.html)
         run: |

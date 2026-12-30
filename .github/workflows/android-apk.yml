@@ -54,14 +54,18 @@ jobs:
         env:
           APP_BASE_URL: ${{ inputs.app_base_url || 'https://alertzone.rafaelleonan.com.br' }}
           GEOCODING_API_KEY: ${{ secrets.GEOCODING_KEY }}
+          MAPS_ANDROID_API_KEY: ${{ secrets.MAPS_ANDROID_API_KEY }}
           KEYSTORE_FILE: ${{ env.KEYSTORE_FILE }}
           ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
           ANDROID_KEY_STORE_PASSWORD: ${{ secrets.ANDROID_KEY_STORE_PASSWORD }}
           ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
-        run: >
-          flutter build apk --release
-          --dart-define=APP_BASE_URL=${APP_BASE_URL}
-          --dart-define=GEOCODING_API_KEY=${GEOCODING_API_KEY}
+        run: |
+          if [ -z "$MAPS_ANDROID_API_KEY" ]; then
+            echo "::warning::Secret MAPS_ANDROID_API_KEY não configurado — o mapa Android não será autenticado."
+          fi
+          flutter build apk --release \
+            --dart-define=APP_BASE_URL=${APP_BASE_URL} \
+            --dart-define=GEOCODING_API_KEY=${GEOCODING_API_KEY}
 
       - name: Prepare APK filename
         id: apk
