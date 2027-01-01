@@ -578,13 +578,31 @@ class _LoginScreenState extends State<LoginScreen> {
                                   ),
                                   const SizedBox(height: 6),
                                   Center(
-                                    child: TextButton.icon(
-                                      onPressed: () => context.pushNamed('privacy'),
-                                      icon: const Icon(
-                                        Icons.privacy_tip_outlined,
-                                        size: 16,
-                                      ),
-                                      label: const Text('Política de Privacidade'),
+                                    child: Wrap(
+                                      alignment: WrapAlignment.center,
+                                      spacing: 4,
+                                      children: [
+                                        TextButton.icon(
+                                          onPressed: () =>
+                                              context.pushNamed('privacy'),
+                                          icon: const Icon(
+                                            Icons.privacy_tip_outlined,
+                                            size: 16,
+                                          ),
+                                          label: const Text(
+                                            'Política de Privacidade',
+                                          ),
+                                        ),
+                                        TextButton.icon(
+                                          onPressed: () =>
+                                              context.pushNamed('terms'),
+                                          icon: const Icon(
+                                            Icons.description_outlined,
+                                            size: 16,
+                                          ),
+                                          label: const Text('Termos de Uso'),
+                                        ),
+                                      ],
                                     ),
                                   ),
                                 ],

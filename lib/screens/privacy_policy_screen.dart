@@ -106,20 +106,17 @@ class PrivacyPolicyScreen extends StatelessWidget {
                               label: const Text('Ir para o Mapa'),
                             ),
                             OutlinedButton.icon(
+                              onPressed: () => context.pushNamed('terms'),
+                              icon: const Icon(Icons.description_outlined),
+                              label: const Text('Termos de Uso'),
+                            ),
+                            OutlinedButton.icon(
                               onPressed: () => _openDocument(
                                 context,
                                 'politica-e-privacidade.pdf',
                               ),
                               icon: const Icon(Icons.picture_as_pdf_outlined),
                               label: const Text('Política em PDF'),
-                            ),
-                            OutlinedButton.icon(
-                              onPressed: () => _openDocument(
-                                context,
-                                'termos-de-servico.pdf',
-                              ),
-                              icon: const Icon(Icons.description_outlined),
-                              label: const Text('Termos de Serviço (PDF)'),
                             ),
                           ],
                         ),

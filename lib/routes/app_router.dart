@@ -7,7 +7,9 @@ import '../components/auth_wrapper.dart';
 import '../screens/splash_screen.dart';
 import '../screens/login_screen.dart';
 import '../screens/home_screen.dart';
+import '../screens/not_found_screen.dart';
 import '../screens/privacy_policy_screen.dart';
+import '../screens/terms_of_use_screen.dart';
 import '../screens/register_occurrence_screen.dart';
 import '../screens/occurrences_list_screen.dart';
 import '../screens/my_account_screen.dart';
@@ -22,14 +24,21 @@ final GoRouter appRouter = GoRouter(
   initialLocation: '/',
   refreshListenable: authNotifier,
   redirect: (context, state) async {
+    // Rotas inexistentes vão direto para o errorBuilder (404), sem loop
+    if (state.error != null) {
+      return null;
+    }
+
     final String location = state.matchedLocation;
 
-    // Rotas públicas de privacidade e documentos sempre acessíveis sem login
-    final bool isPrivacyOrDoc = location == '/privacidade' ||
+    // Rotas públicas de privacidade, termos e documentos sempre acessíveis sem login
+    final bool isPublicLegalRoute = location == '/privacidade' ||
         location == '/privacidade.html' ||
+        location == '/termos' ||
+        location == '/termos.html' ||
         location == '/politica-e-privacidade.pdf' ||
         location == '/termos-de-servico.pdf';
-    if (isPrivacyOrDoc) {
+    if (isPublicLegalRoute) {
       return null;
     }
 
@@ -53,6 +62,8 @@ final GoRouter appRouter = GoRouter(
     // Usuários anônimos também podem acessar /form, /occurrences e /account
     return null;
   },
+  errorBuilder: (context, state) =>
+      NotFoundScreen(attemptedPath: state.uri.path),
   routes: [
     GoRoute(
       name: 'splash',
@@ -70,6 +81,15 @@ final GoRouter appRouter = GoRouter(
         return (kIsWeb || isDesktop)
             ? const NoTransitionPage(child: PrivacyPolicyScreen())
             : const MaterialPage(child: PrivacyPolicyScreen());
+      },
+    ),
+    GoRoute(
+      name: 'terms',
+      path: '/termos',
+      pageBuilder: (context, state) {
+        return (kIsWeb || isDesktop)
+            ? const NoTransitionPage(child: TermsOfUseScreen())
+            : const MaterialPage(child: TermsOfUseScreen());
       },
     ),
     GoRoute(
@@ -108,7 +128,9 @@ final GoRouter appRouter = GoRouter(
           child: child,
         );
       },
-      routes: [
+      errorBuilder: (context, state) =>
+      NotFoundScreen(attemptedPath: state.uri.path),
+  routes: [
         GoRoute(
           name: 'home',
           path: '/home',

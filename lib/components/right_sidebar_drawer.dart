@@ -145,6 +145,18 @@ class RightSidebarDrawer extends StatelessWidget {
                   },
                 ),
                 const Divider(height: 0),
+                ListTile(
+                  leading: Icon(
+                    Icons.description_outlined,
+                    color: colorScheme.onSurfaceVariant,
+                  ),
+                  title: const Text('Termos de Uso'),
+                  onTap: () {
+                    Navigator.of(context).pop();
+                    GoRouter.of(context).pushNamed('terms');
+                  },
+                ),
+                const Divider(height: 0),
                 const ThemeSelectorCard(compact: true),
                 const Spacer(),
                 if (isAnonymous)
