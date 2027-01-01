@@ -1,6 +1,6 @@
+import 'package:alertzone/service/address_search_service.dart';
 import 'package:alertzone/theme/app_colors.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
-import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
@@ -9,7 +9,7 @@ class OcurrenceCard extends StatefulWidget {
   final String docId;
   final Map<String, dynamic> item;
 
-  const OcurrenceCard({required this.docId, required this.item});
+  const OcurrenceCard({super.key, required this.docId, required this.item});
 
   @override
   State<OcurrenceCard> createState() => _OcurrenceCardState();
@@ -19,15 +19,76 @@ class _OcurrenceCardState extends State<OcurrenceCard> {
   bool _isExpanded = false;
   final FirebaseFirestore _firestore = FirebaseFirestore.instance;
 
-  Map<String, dynamic> get _details => widget.item['occurrenceDetails'] ?? {};
-  GeoPoint get _coords => widget.item['coordinates'] as GeoPoint;
+  Map<String, dynamic> get _details =>
+      (widget.item['occurrenceDetails'] as Map<String, dynamic>?) ?? {};
+
+  String get _geometryType =>
+      AddressSearchService.resolveGeometryType(widget.item);
 
   String _formatDateTime() {
-    final Timestamp timestamp = _details['fullDateTime'] as Timestamp;
-    final DateTime dateTime = timestamp.toDate();
-    final date = DateFormat('dd/MM/yyyy').format(dateTime);
-    final time = DateFormat('HH:mm').format(dateTime);
-    return '$date às $time';
+    final raw = _details['fullDateTime'];
+    if (raw is Timestamp) {
+      final DateTime dateTime = raw.toDate();
+      final date = DateFormat('dd/MM/yyyy').format(dateTime);
+      final time = DateFormat('HH:mm').format(dateTime);
+      return '$date às $time';
+    }
+    return 'Data indisponível';
+  }
+
+  Widget _buildGeometryChip() {
+    if (_geometryType == 'polygon') {
+      return _infoChip(
+        label: 'Área (Polígono)',
+        icon: Icons.pentagon_outlined,
+        color: Colors.redAccent,
+      );
+    }
+    if (_geometryType == 'bus_route') {
+      final direction =
+          (widget.item['busDirection'] ?? 'outbound') == 'return'
+              ? 'Volta'
+              : 'Ida';
+      return _infoChip(
+        label: 'Linha de ônibus ($direction)',
+        icon: Icons.directions_bus_outlined,
+        color: direction == 'Volta' ? Colors.deepOrange : Colors.blue,
+      );
+    }
+    return _infoChip(
+      label: 'Ponto',
+      icon: Icons.place_outlined,
+      color: AppColors.primary500,
+    );
+  }
+
+  Widget _infoChip({
+    required String label,
+    required IconData icon,
+    required Color color,
+  }) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+      decoration: BoxDecoration(
+        color: color.withOpacity(0.14),
+        borderRadius: BorderRadius.circular(12),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(icon, size: 14, color: color),
+          const SizedBox(width: 4),
+          Text(
+            label,
+            style: TextStyle(
+              fontSize: 11.5,
+              fontWeight: FontWeight.w600,
+              color: color,
+            ),
+          ),
+        ],
+      ),
+    );
   }
 
   void _onEditTapped() {
@@ -123,11 +184,18 @@ class _OcurrenceCardState extends State<OcurrenceCard> {
                   ),
                   const Divider(height: 15),
 
-                  if (_details['occurredBus'] == true)
+                  Padding(
+                    padding: const EdgeInsets.only(bottom: 8.0),
+                    child: _buildGeometryChip(),
+                  ),
+
+                  if (_details['occurredBus'] == true || _geometryType == 'bus_route')
                     Padding(
                       padding: const EdgeInsets.only(bottom: 4.0),
-                      child: Text('Linha/Ônibus: ${_details['busLine'] ?? 'N/A'}',
-                          style: const TextStyle(fontWeight: FontWeight.w600)),
+                      child: Text(
+                        'Linha/Ônibus: ${widget.item['busLine'] ?? _details['busLine'] ?? 'N/A'}',
+                        style: const TextStyle(fontWeight: FontWeight.w600),
+                      ),
                     ),
 
                   Text('Endereço: ${widget.item['addressFull'] ?? 'N/A'}',

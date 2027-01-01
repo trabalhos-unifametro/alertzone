@@ -24,41 +24,53 @@ class RightSidebarDrawer extends StatelessWidget {
       child: SafeArea(
         top: false,
         bottom: true,
-        child: Column(
-          children: <Widget>[
-            StreamBuilder<User?>(
-              stream: authService.authStateChanges(),
-              builder: (context, snapshot) {
-                final User? user = snapshot.data;
+        child: StreamBuilder<User?>(
+          stream: authService.authStateChanges(),
+          builder: (context, snapshot) {
+            final User? user = snapshot.data;
+            final bool isAnonymous = user == null || user.isAnonymous;
+            final String userName = isAnonymous
+                ? 'Visitante'
+                : (user.displayName?.trim().isNotEmpty == true
+                    ? user.displayName!
+                    : 'Usuário');
+            final String? photoUrl = isAnonymous ? null : user.photoURL;
 
-                final String userName = user?.displayName ?? 'Usuário';
-                final String? photoUrl = user?.photoURL;
-
-                return DrawerHeader(
+            return Column(
+              children: <Widget>[
+                DrawerHeader(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.center,
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
                       CircleAvatar(
-                        radius: 30,
+                        radius: 28,
                         backgroundColor: AppColors.primary500,
                         child: photoUrl != null
                             ? ClipOval(
                                 child: Image.network(
                                   photoUrl,
                                   fit: BoxFit.cover,
-                                  width: 60,
-                                  height: 60,
+                                  width: 56,
+                                  height: 56,
                                   errorBuilder: (context, error, stackTrace) {
-                                    return const Icon(Icons.person,
-                                        size: 40, color: Colors.white);
+                                    return const Icon(
+                                      Icons.person,
+                                      size: 36,
+                                      color: Colors.white,
+                                    );
                                   },
                                 ),
                               )
-                            : const Icon(Icons.person,
-                                size: 40, color: Colors.white),
+                            : Icon(
+                                isAnonymous
+                                    ? Icons.person_outline
+                                    : Icons.person,
+                                size: 36,
+                                color: Colors.white,
+                              ),
                       ),
-                      const SizedBox(height: 10),
+                      const SizedBox(height: 8),
                       Row(
                         mainAxisAlignment: MainAxisAlignment.center,
                         children: [
@@ -81,53 +93,88 @@ class RightSidebarDrawer extends StatelessWidget {
                           ),
                         ],
                       ),
-                      if (user?.email != null)
-                        Text(
-                          user!.email!,
-                          overflow: TextOverflow.ellipsis,
-                          style: TextStyle(
-                            fontSize: 12,
-                            color: colorScheme.onSurfaceVariant,
-                          ),
+                      Text(
+                        isAnonymous
+                            ? 'Sessão anônima (exporte seus dados)'
+                            : (user.email ?? ''),
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                          fontSize: 11.5,
+                          color: colorScheme.onSurfaceVariant,
                         ),
+                      ),
                     ],
                   ),
-                );
-              },
-            ),
-            ListTile(
-              leading: Icon(Icons.edit_note, color: colorScheme.onSurfaceVariant),
-              title: const Text('Editar meus dados'),
-              onTap: () => _navigateTo(context, 'account'),
-            ),
-            const Divider(height: 0),
-            ListTile(
-              leading:
-                  Icon(Icons.playlist_add, color: colorScheme.onSurfaceVariant),
-              title: const Text('Registrar ocorrência'),
-              onTap: () => _navigateTo(context, 'form'),
-            ),
-            const Divider(height: 0),
-            ListTile(
-              leading: Icon(Icons.list_alt, color: colorScheme.onSurfaceVariant),
-              title: const Text('Minhas ocorrências'),
-              onTap: () => _navigateTo(context, 'occurrences'),
-            ),
-            const Divider(height: 0),
-            const ThemeSelectorCard(compact: true),
-            const Spacer(),
-            ListTile(
-              leading: const Icon(Icons.logout, color: Colors.red),
-              title: const Text('Sair', style: TextStyle(color: Colors.red)),
-              onTap: () async {
-                await authService.signOut();
-                if (context.mounted) {
-                  GoRouter.of(context).goNamed('login');
-                }
-              },
-            ),
-            SizedBox(height: 16 + bottomInset),
-          ],
+                ),
+                ListTile(
+                  leading: Icon(
+                    Icons.playlist_add,
+                    color: colorScheme.onSurfaceVariant,
+                  ),
+                  title: const Text('Registrar ocorrência'),
+                  onTap: () => _navigateTo(context, 'form'),
+                ),
+                const Divider(height: 0),
+                ListTile(
+                  leading: Icon(
+                    Icons.list_alt,
+                    color: colorScheme.onSurfaceVariant,
+                  ),
+                  title: const Text('Minhas ocorrências'),
+                  onTap: () => _navigateTo(context, 'occurrences'),
+                ),
+                const Divider(height: 0),
+                ListTile(
+                  leading: Icon(
+                    Icons.manage_accounts_outlined,
+                    color: colorScheme.onSurfaceVariant,
+                  ),
+                  title: const Text('Meus dados / Exportar'),
+                  onTap: () => _navigateTo(context, 'account'),
+                ),
+                const Divider(height: 0),
+                ListTile(
+                  leading: Icon(
+                    Icons.privacy_tip_outlined,
+                    color: colorScheme.onSurfaceVariant,
+                  ),
+                  title: const Text('Política de Privacidade'),
+                  onTap: () {
+                    Navigator.of(context).pop();
+                    GoRouter.of(context).pushNamed('privacy');
+                  },
+                ),
+                const Divider(height: 0),
+                const ThemeSelectorCard(compact: true),
+                const Spacer(),
+                if (isAnonymous)
+                  ListTile(
+                    leading: Icon(Icons.login, color: colorScheme.primary),
+                    title: Text(
+                      'Entrar ou Criar conta',
+                      style: TextStyle(
+                        color: colorScheme.primary,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                    onTap: () => _navigateTo(context, 'login'),
+                  )
+                else
+                  ListTile(
+                    leading: const Icon(Icons.logout, color: Colors.red),
+                    title:
+                        const Text('Sair', style: TextStyle(color: Colors.red)),
+                    onTap: () async {
+                      await authService.signOut();
+                      if (context.mounted) {
+                        GoRouter.of(context).goNamed('login');
+                      }
+                    },
+                  ),
+                SizedBox(height: 12 + bottomInset),
+              ],
+            );
+          },
         ),
       ),
     );

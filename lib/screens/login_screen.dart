@@ -101,14 +101,15 @@ class _LoginScreenState extends State<LoginScreen> {
       _loading = true;
       _errorMessage = null;
     });
-    final User? user = await _authService.signInWithGoogle();
+    final AuthResult result = await _authService.signInWithGoogleDetailed();
     if (!mounted) return;
     setState(() => _loading = false);
 
-    if (user != null) {
+    if (result.isSuccess) {
       context.goNamed('home');
     } else {
-      const msg = 'Falha ao fazer login com Google. Tente novamente!';
+      final msg = result.errorMessage ??
+          'Falha ao fazer login com Google. Tente novamente!';
       setState(() => _errorMessage = msg);
       _showMessage(msg);
     }
@@ -564,6 +565,26 @@ class _LoginScreenState extends State<LoginScreen> {
                                         ),
                                         Icon(Icons.arrow_forward, size: 22),
                                       ],
+                                    ),
+                                  ),
+                                  const SizedBox(height: 18),
+                                  Text(
+                                    'AlertZone é um mapa colaborativo para registrar e visualizar ocorrências de segurança, áreas de risco e incidentes em linhas de ônibus.',
+                                    textAlign: TextAlign.center,
+                                    style: TextStyle(
+                                      fontSize: 12,
+                                      color: colorScheme.onSurfaceVariant,
+                                    ),
+                                  ),
+                                  const SizedBox(height: 6),
+                                  Center(
+                                    child: TextButton.icon(
+                                      onPressed: () => context.pushNamed('privacy'),
+                                      icon: const Icon(
+                                        Icons.privacy_tip_outlined,
+                                        size: 16,
+                                      ),
+                                      label: const Text('Política de Privacidade'),
                                     ),
                                   ),
                                 ],

@@ -46,15 +46,25 @@ class DefaultFirebaseOptions {
     }
   }
 
-  static const FirebaseOptions web = FirebaseOptions(
-    apiKey: 'AIzaSyDXL0tK1Min_1cbM68p4KkrQt8RLkbvtno',
-    appId: '1:655969621888:web:cba8b12f0434b6c00c5365',
-    messagingSenderId: '655969621888',
-    projectId: 'alertzone-01',
-    authDomain: 'alertzone-01.firebaseapp.com',
-    storageBucket: 'alertzone-01.firebasestorage.app',
-    measurementId: 'G-W13896CRHS',
+  static const String _envWebAuthDomain = String.fromEnvironment(
+    'FIREBASE_AUTH_DOMAIN',
+    defaultValue: 'alertzone-01.firebaseapp.com',
   );
+
+  static String get _resolvedWebAuthDomain {
+    final trimmed = _envWebAuthDomain.trim();
+    return trimmed.isEmpty ? 'alertzone-01.firebaseapp.com' : trimmed;
+  }
+
+  static FirebaseOptions get web => FirebaseOptions(
+        apiKey: 'AIzaSyDXL0tK1Min_1cbM68p4KkrQt8RLkbvtno',
+        appId: '1:655969621888:web:cba8b12f0434b6c00c5365',
+        messagingSenderId: '655969621888',
+        projectId: 'alertzone-01',
+        authDomain: _resolvedWebAuthDomain,
+        storageBucket: 'alertzone-01.firebasestorage.app',
+        measurementId: 'G-W13896CRHS',
+      );
 
   static const FirebaseOptions android = FirebaseOptions(
     apiKey: 'AIzaSyB3x5iIs_YCrAoDkbZaouHVUd1T9OzCYLI',

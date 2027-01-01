@@ -3,11 +3,11 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
-import '../components/app_shell.dart';
 import '../components/auth_wrapper.dart';
 import '../screens/splash_screen.dart';
 import '../screens/login_screen.dart';
 import '../screens/home_screen.dart';
+import '../screens/privacy_policy_screen.dart';
 import '../screens/register_occurrence_screen.dart';
 import '../screens/occurrences_list_screen.dart';
 import '../screens/my_account_screen.dart';
@@ -22,22 +22,21 @@ final GoRouter appRouter = GoRouter(
   initialLocation: '/',
   refreshListenable: authNotifier,
   redirect: (context, state) async {
-    final bool termsAccepted = await checkTermsAccepted();
-    final user = authNotifier.user;
-    final bool isLogged = user != null && !user.isAnonymous;
     final String location = state.matchedLocation;
-    final bool isSplash = location == '/';
-    final bool isPublic = location == '/home' || location == '/login';
-    final bool isProtected = location.startsWith('/form') ||
-        location == '/occurrences' ||
-        location == '/account';
 
-    final bool isDocument = location == '/politica-e-privacidade.pdf' ||
+    // Rotas públicas de privacidade e documentos sempre acessíveis sem login
+    final bool isPrivacyOrDoc = location == '/privacidade' ||
+        location == '/privacidade.html' ||
+        location == '/politica-e-privacidade.pdf' ||
         location == '/termos-de-servico.pdf';
-
-    if (isDocument) {
+    if (isPrivacyOrDoc) {
       return null;
     }
+
+    final bool termsAccepted = await checkTermsAccepted();
+    final user = authNotifier.user;
+    final bool isNamedLoggedIn = user != null && !user.isAnonymous;
+    final bool isSplash = location == '/';
 
     if (!termsAccepted && !isSplash) {
       return '/';
@@ -47,34 +46,12 @@ final GoRouter appRouter = GoRouter(
       return '/home';
     }
 
-    if (isPublic) {
-      if (isLogged && location == '/login') {
-        return '/home';
-      }
-      return null;
+    if (location == '/login' && isNamedLoggedIn) {
+      return '/home';
     }
 
-    if (isProtected) {
-      if (!isLogged) {
-        return '/login';
-      }
-    }
-
+    // Usuários anônimos também podem acessar /form, /occurrences e /account
     return null;
-    // final user = authNotifier.user;
-    // final bool isLogged = user != null && !user.isAnonymous;
-    //
-    // final loggingIn = state.matchedLocation == '/login';
-    // final splash = state.matchedLocation == '/';
-    // final home = state.matchedLocation == '/home';
-    // if (loggingIn || splash) return null;
-    // if (isLogged && loggingIn) return '/home';
-    // if (!isLogged) {
-    //   if (home) return null;
-    //   return '/login';
-    // }
-    //
-    // return null;
   },
   routes: [
     GoRoute(
@@ -82,18 +59,27 @@ final GoRouter appRouter = GoRouter(
       path: '/',
       pageBuilder: (context, state) {
         return (kIsWeb || isDesktop)
-            ? NoTransitionPage(child: const SplashScreen())
-            : MaterialPage(child: const SplashScreen());
-      }
+            ? const NoTransitionPage(child: SplashScreen())
+            : const MaterialPage(child: SplashScreen());
+      },
+    ),
+    GoRoute(
+      name: 'privacy',
+      path: '/privacidade',
+      pageBuilder: (context, state) {
+        return (kIsWeb || isDesktop)
+            ? const NoTransitionPage(child: PrivacyPolicyScreen())
+            : const MaterialPage(child: PrivacyPolicyScreen());
+      },
     ),
     GoRoute(
       name: 'login',
       path: '/login',
       pageBuilder: (context, state) {
         return (kIsWeb || isDesktop)
-            ? NoTransitionPage(child: const LoginScreen())
-            : MaterialPage(child: const LoginScreen());
-      }
+            ? const NoTransitionPage(child: LoginScreen())
+            : const MaterialPage(child: LoginScreen());
+      },
     ),
     ShellRoute(
       navigatorKey: _shellNavigatorKey,
@@ -105,8 +91,7 @@ final GoRouter appRouter = GoRouter(
         if (location == '/home') {
           title = 'Alert Zone';
           noFull = true;
-        }
-        else if (location.startsWith('/form')) {
+        } else if (location.startsWith('/form')) {
           if (location.contains('mode=edit')) {
             title = 'Editar ocorrência';
           } else {
@@ -114,7 +99,7 @@ final GoRouter appRouter = GoRouter(
           }
         }
         if (location == '/occurrences') title = 'Minhas ocorrências';
-        if (location == '/account') title = 'Editar meus dados';
+        if (location == '/account') title = 'Meus dados e privacidade';
         if (location.startsWith('/edit')) title = 'Editar ocorrência';
 
         return AuthWrapper(
@@ -132,56 +117,69 @@ final GoRouter appRouter = GoRouter(
               key: state.pageKey,
               child: const HomeScreen(),
               transitionDuration: const Duration(milliseconds: 380),
-              transitionsBuilder: (context, animation, secondaryAnimation, child) {
+              transitionsBuilder:
+                  (context, animation, secondaryAnimation, child) {
                 return FadeTransition(opacity: animation, child: child);
               },
             );
           },
         ),
         GoRoute(
-            name: 'form',
-            path: '/form',
-            pageBuilder: (context, state) {
-              final Map<String, dynamic>? extra = state.extra as Map<String, dynamic>?;
+          name: 'form',
+          path: '/form',
+          pageBuilder: (context, state) {
+            final Map<String, dynamic>? extra =
+                state.extra as Map<String, dynamic>?;
 
-              final String? docIdToEdit = extra?['docIdToEdit'] as String?;
-              final Map<String, dynamic>? initialData = extra?['initialData'] as Map<String, dynamic>?;
-              final LatLng? initialCoordinates = extra?['initialCoordinates'] as LatLng?;
+            final String? docIdToEdit = extra?['docIdToEdit'] as String?;
+            final Map<String, dynamic>? initialData =
+                extra?['initialData'] as Map<String, dynamic>?;
+            final LatLng? initialCoordinates =
+                extra?['initialCoordinates'] as LatLng?;
+            final String? initialGeometryType =
+                extra?['initialGeometryType'] as String?;
+            final List<LatLng>? initialPolygonPoints =
+                extra?['initialPolygonPoints'] as List<LatLng>?;
+            final List<LatLng>? initialRoutePoints =
+                extra?['initialRoutePoints'] as List<LatLng>?;
+            final LatLng? initialIncidentPoint =
+                extra?['initialIncidentPoint'] as LatLng?;
+            final String? initialBusDirection =
+                extra?['initialBusDirection'] as String?;
 
-              return (kIsWeb || isDesktop)
-                  ? NoTransitionPage(
-                child: RegisterOccurrenceScreen(
-                  docIdToEdit: docIdToEdit,
-                  initialData: initialData,
-                  initialCoordinates: initialCoordinates,
-                ),
-              )
-                  : MaterialPage(
-                child: RegisterOccurrenceScreen(
-                  docIdToEdit: docIdToEdit,
-                  initialData: initialData,
-                  initialCoordinates: initialCoordinates,
-                ),
-              );
-            }
+            final screen = RegisterOccurrenceScreen(
+              docIdToEdit: docIdToEdit,
+              initialData: initialData,
+              initialCoordinates: initialCoordinates,
+              initialGeometryType: initialGeometryType,
+              initialPolygonPoints: initialPolygonPoints,
+              initialRoutePoints: initialRoutePoints,
+              initialIncidentPoint: initialIncidentPoint,
+              initialBusDirection: initialBusDirection,
+            );
+
+            return (kIsWeb || isDesktop)
+                ? NoTransitionPage(child: screen)
+                : MaterialPage(child: screen);
+          },
         ),
         GoRoute(
           name: 'occurrences',
           path: '/occurrences',
           pageBuilder: (context, state) {
             return (kIsWeb || isDesktop)
-                ? NoTransitionPage(child: const OccurrencesListScreen())
-                : MaterialPage(child: const OccurrencesListScreen());
-          }
+                ? const NoTransitionPage(child: OccurrencesListScreen())
+                : const MaterialPage(child: OccurrencesListScreen());
+          },
         ),
         GoRoute(
           name: 'account',
           path: '/account',
           pageBuilder: (context, state) {
             return (kIsWeb || isDesktop)
-                ? NoTransitionPage(child: const MyAccountScreen())
-                : MaterialPage(child: const MyAccountScreen());
-          }
+                ? const NoTransitionPage(child: MyAccountScreen())
+                : const MaterialPage(child: MyAccountScreen());
+          },
         ),
       ],
     ),

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../theme/app_colors.dart';
@@ -62,6 +63,18 @@ class TermsAcceptanceFooter extends StatelessWidget {
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
+              Padding(
+                padding: const EdgeInsets.only(bottom: 8),
+                child: Text(
+                  'AlertZone é um mapa colaborativo para registrar e consultar ocorrências de segurança, áreas de risco e alertas em linhas de ônibus.',
+                  textAlign: TextAlign.center,
+                  style: TextStyle(
+                    fontSize: 12.5,
+                    fontWeight: FontWeight.w500,
+                    color: colorScheme.onSurface,
+                  ),
+                ),
+              ),
               Wrap(
                 alignment: WrapAlignment.center,
                 crossAxisAlignment: WrapCrossAlignment.center,
@@ -71,7 +84,7 @@ class TermsAcceptanceFooter extends StatelessWidget {
                     style: TextStyle(fontSize: 12, color: colorScheme.onSurface),
                   ),
                   InkWell(
-                    onTap: () => _launchUrl('politica-e-privacidade.pdf', context),
+                    onTap: () => context.pushNamed('privacy'),
                     child: Text(
                       'Política de Privacidade',
                       style: TextStyle(

@@ -38,8 +38,13 @@ flutter run -d chrome --dart-define-from-file=.env
 ```bash
 flutter build web --release --base-href / \
   --dart-define=APP_BASE_URL=https://alertzone.rafaelleonan.com.br \
+  --dart-define=FIREBASE_AUTH_DOMAIN=alertzone.rafaelleonan.com.br \
   --dart-define=GEOCODING_API_KEY=SEU_TOKEN_AQUI
 ```
+
+> **Sobre `FIREBASE_AUTH_DOMAIN`:** se não for informado (ou vazio), o app usa o fallback seguro `alertzone-01.firebaseapp.com` (sem embutir nenhum `client_secret`). Use `--dart-define=FIREBASE_AUTH_DOMAIN=alertzone.rafaelleonan.com.br` (ou o equivalente `vidafinanceira.rafaelleonan.com.br` no projeto Vida Financeira) apenas quando o domínio customizado servir/encaminhar o endpoint `/__/auth/handler`.
+
+- **Política de Privacidade pública (HTML):** `https://alertzone.rafaelleonan.com.br/privacidade.html` (e rota pública in-app `/privacidade`).
 
 ## Deploy e Releases
 

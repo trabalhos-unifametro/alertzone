@@ -40,6 +40,7 @@ jobs:
           flutter build web --release --base-href /
           --dart-define=APP_BASE_URL=https://alertzone.rafaelleonan.com.br
           --dart-define=GEOCODING_API_KEY=${{ secrets.GEOCODING_KEY }}
+          --dart-define=FIREBASE_AUTH_DOMAIN=${{ vars.FIREBASE_AUTH_DOMAIN }}
 
       - name: Inject Maps Web API Key
         env:

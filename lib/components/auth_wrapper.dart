@@ -23,7 +23,8 @@ class AuthWrapper extends StatelessWidget {
       stream: AuthService().authStateChanges(),
       builder: (context, snapshot) {
         final user = snapshot.data;
-        bool loggedIn = user != null && !user.isAnonymous;
+        // Usuários autenticados e anônimos têm acesso ao menu (registrar, listar, exportar e excluir)
+        final bool loggedIn = user != null;
 
         return AppShell(
           title: title,

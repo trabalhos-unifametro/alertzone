@@ -1,4 +1,5 @@
-import 'dart:io' show Platform, File;
+import 'dart:convert';
+import 'dart:io' show File;
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_storage/firebase_storage.dart';
@@ -29,21 +30,27 @@ class AuthService {
     ],
   );
 
-  Future<User?> signInWithGoogle() async {
+  Future<AuthResult> signInWithGoogleDetailed() async {
     try {
       if (kIsWeb) {
-        GoogleAuthProvider googleProvider = GoogleAuthProvider();
+        final GoogleAuthProvider googleProvider = GoogleAuthProvider();
         googleProvider.addScope('email');
-        UserCredential userCredential = await _auth.signInWithPopup(googleProvider);
+        googleProvider.setCustomParameters({'prompt': 'select_account'});
+
+        final UserCredential userCredential =
+            await _auth.signInWithPopup(googleProvider);
 
         if (userCredential.user != null) {
           await createOrUpdateUserProfile(userCredential.user!);
         }
-
-        return userCredential.user;
+        return AuthResult(user: userCredential.user);
       } else {
         final GoogleSignInAccount? gUser = await _googleSignIn.signIn();
-        if (gUser == null) return null;
+        if (gUser == null) {
+          return const AuthResult(
+            errorMessage: 'Login com Google cancelado pelo usuário.',
+          );
+        }
 
         final GoogleSignInAuthentication googleAuth = await gUser.authentication;
 
@@ -57,13 +64,57 @@ class AuthService {
         if (userCredential.user != null) {
           await createOrUpdateUserProfile(userCredential.user!);
         }
-
-        return userCredential.user;
+        return AuthResult(user: userCredential.user);
       }
+    } on FirebaseAuthException catch (e) {
+      return AuthResult(errorMessage: _mapGoogleWebOrAuthError(e.code, e.message));
     } catch (e) {
-      print('Erro Google Login: $e');
-      return null;
+      final raw = e.toString().toLowerCase();
+      if (raw.contains('invalid-action') || raw.contains('/__/auth/handler')) {
+        return const AuthResult(
+          errorMessage:
+              'O domínio de autenticação Web (/__/auth/handler) retornou ação inválida. Use e-mail e senha ou verifique FIREBASE_AUTH_DOMAIN.',
+        );
+      }
+      if (raw.contains('popup_blocked') || raw.contains('popup-blocked')) {
+        return const AuthResult(
+          errorMessage:
+              'O navegador bloqueou a janela de login do Google. Libere pop-ups para este site ou entre com e-mail e senha.',
+        );
+      }
+      return const AuthResult(
+        errorMessage:
+            'Não foi possível concluir o login com Google. Tente novamente ou use e-mail e senha.',
+      );
     }
+  }
+
+  String _mapGoogleWebOrAuthError(String code, String? message) {
+    final lowerMsg = (message ?? '').toLowerCase();
+    if (lowerMsg.contains('invalid-action') ||
+        lowerMsg.contains('/__/auth/handler')) {
+      return 'O handler de autenticação Web (/__/auth/handler) está indisponível neste domínio. Use e-mail e senha ou configure FIREBASE_AUTH_DOMAIN para alertzone-01.firebaseapp.com.';
+    }
+    switch (code) {
+      case 'popup-blocked':
+        return 'O navegador bloqueou o pop-up do Google. Permita pop-ups para este site ou use login por e-mail e senha.';
+      case 'popup-closed-by-user':
+      case 'cancelled-popup-request':
+        return 'A janela de login do Google foi fechada antes de concluir.';
+      case 'unauthorized-domain':
+        return 'Este domínio não está autorizado no Firebase Authentication. Tente novamente ou utilize e-mail e senha.';
+      case 'web-storage-unsupported':
+        return 'Seu navegador bloqueou cookies/armazenamento necessários para o login Google. Libere cookies ou use e-mail e senha.';
+      default:
+        return _mapFirebaseAuthError(
+          FirebaseAuthException(code: code, message: message),
+        );
+    }
+  }
+
+  Future<User?> signInWithGoogle() async {
+    final res = await signInWithGoogleDetailed();
+    return res.user;
   }
 
   Future<User?> signInWithApple() async {
@@ -282,6 +333,124 @@ class AuthService {
 
   Stream<User?> authStateChanges() {
     return _auth.authStateChanges();
+  }
+
+  dynamic _serializeFirestoreValue(dynamic value) {
+    if (value is Timestamp) {
+      return value.toDate().toUtc().toIso8601String();
+    }
+    if (value is GeoPoint) {
+      return {'lat': value.latitude, 'lng': value.longitude};
+    }
+    if (value is Map) {
+      return value.map(
+        (k, v) => MapEntry(k.toString(), _serializeFirestoreValue(v)),
+      );
+    }
+    if (value is List) {
+      return value.map(_serializeFirestoreValue).toList();
+    }
+    return value;
+  }
+
+  /// Exporta o perfil e todas as ocorrências do usuário (inclusive anônimo) em JSON legível.
+  Future<String> exportUserDataJson() async {
+    final user = _auth.currentUser;
+    if (user == null) {
+      throw Exception('Nenhum usuário ativo para exportar dados.');
+    }
+
+    Map<String, dynamic>? profileData;
+    try {
+      final profileDoc = await _firestore.collection('users').doc(user.uid).get();
+      if (profileDoc.exists) {
+        profileData = _serializeFirestoreValue(profileDoc.data())
+            as Map<String, dynamic>?;
+      }
+    } catch (_) {
+      // Usuário anônimo pode não ter documento de perfil criado ainda
+    }
+
+    final markersSnap = await _firestore
+        .collection('map_markers')
+        .where('userId', isEqualTo: user.uid)
+        .get();
+
+    final occurrences = markersSnap.docs.map((doc) {
+      final raw = _serializeFirestoreValue(doc.data()) as Map<String, dynamic>;
+      return {'id': doc.id, ...raw};
+    }).toList();
+
+    final payload = {
+      'app': 'AlertZone',
+      'exportedAt': DateTime.now().toUtc().toIso8601String(),
+      'account': {
+        'uid': user.uid,
+        'isAnonymous': user.isAnonymous,
+        'displayName': user.displayName,
+        'email': user.email,
+      },
+      'profile': profileData,
+      'occurrencesCount': occurrences.length,
+      'occurrences': occurrences,
+    };
+
+    return const JsonEncoder.withIndent('  ').convert(payload);
+  }
+
+  /// Remove todas as ocorrências, o perfil no Firestore e exclui a conta no Firebase Auth.
+  Future<AuthResult> deleteAccountAndAllData() async {
+    final user = _auth.currentUser;
+    if (user == null) {
+      return const AuthResult(errorMessage: 'Nenhum usuário autenticado.');
+    }
+
+    try {
+      final uid = user.uid;
+
+      // 1. Apaga todas as ocorrências do usuário em lotes
+      final markersSnap = await _firestore
+          .collection('map_markers')
+          .where('userId', isEqualTo: uid)
+          .get();
+
+      if (markersSnap.docs.isNotEmpty) {
+        WriteBatch batch = _firestore.batch();
+        int count = 0;
+        for (final doc in markersSnap.docs) {
+          batch.delete(doc.reference);
+          count++;
+          if (count % 400 == 0) {
+            await batch.commit();
+            batch = _firestore.batch();
+          }
+        }
+        await batch.commit();
+      }
+
+      // 2. Apaga documento de perfil no Firestore (se existir)
+      try {
+        await _firestore.collection('users').doc(uid).delete();
+      } catch (_) {}
+
+      // 3. Exclui a conta no Firebase Auth
+      await user.delete();
+
+      await signOut();
+      return const AuthResult();
+    } on FirebaseAuthException catch (e) {
+      if (e.code == 'requires-recent-login') {
+        return const AuthResult(
+          errorMessage:
+              'Por segurança, faça logout e entre novamente antes de excluir sua conta permanentemente.',
+        );
+      }
+      return AuthResult(errorMessage: _mapFirebaseAuthError(e));
+    } catch (e) {
+      return AuthResult(
+        errorMessage: 'Erro ao excluir conta e dados: $e',
+      );
+    }
   }
 
   Future<void> signOut() async {
