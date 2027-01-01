@@ -24,7 +24,7 @@ final GoRouter appRouter = GoRouter(
   initialLocation: '/',
   refreshListenable: authNotifier,
   redirect: (context, state) async {
-    // Rotas inexistentes vão direto para o errorBuilder (404), sem loop
+    // Rotas inexistentes vão direto para o errorPageBuilder (404), sem loop
     if (state.error != null) {
       return null;
     }
@@ -62,8 +62,12 @@ final GoRouter appRouter = GoRouter(
     // Usuários anônimos também podem acessar /form, /occurrences e /account
     return null;
   },
-  errorBuilder: (context, state) =>
-      NotFoundScreen(attemptedPath: state.uri.path),
+  errorPageBuilder: (context, state) {
+    final screen = NotFoundScreen(attemptedPath: state.uri.path);
+    return (kIsWeb || isDesktop)
+        ? NoTransitionPage(key: state.pageKey, child: screen)
+        : MaterialPage(key: state.pageKey, child: screen);
+  },
   routes: [
     GoRoute(
       name: 'splash',
@@ -128,9 +132,7 @@ final GoRouter appRouter = GoRouter(
           child: child,
         );
       },
-      errorBuilder: (context, state) =>
-      NotFoundScreen(attemptedPath: state.uri.path),
-  routes: [
+      routes: [
         GoRoute(
           name: 'home',
           path: '/home',
