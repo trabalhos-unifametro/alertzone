@@ -108,7 +108,7 @@ class _LoginScreenState extends State<LoginScreen> {
     if (result.isSuccess) {
       context.goNamed('home');
     } else {
-      final msg = result.errorMessage ??
+      final msg = result.diagnosticErrorMessage ??
           'Falha ao fazer login com Google. Tente novamente!';
       setState(() => _errorMessage = msg);
       _showMessage(msg);

@@ -12,10 +12,33 @@ import 'package:flutter/foundation.dart' show kIsWeb;
 class AuthResult {
   final User? user;
   final String? errorMessage;
+  final String? errorCode;
+  final String? rawErrorMessage;
 
-  const AuthResult({this.user, this.errorMessage});
+  const AuthResult({
+    this.user,
+    this.errorMessage,
+    this.errorCode,
+    this.rawErrorMessage,
+  });
 
   bool get isSuccess => user != null;
+
+  /// Retorna mensagem amigável acrescida de código e detalhe técnico quando disponível.
+  String? get diagnosticErrorMessage {
+    if (errorMessage == null && errorCode == null && rawErrorMessage == null) {
+      return null;
+    }
+    final base = errorMessage ?? 'Falha na autenticação.';
+    if (errorCode != null && errorCode!.isNotEmpty) {
+      final raw = (rawErrorMessage ?? '').trim();
+      if (raw.isNotEmpty && !base.contains(raw)) {
+        return '$base [${errorCode!}: $raw]';
+      }
+      return '$base [${errorCode!}]';
+    }
+    return base;
+  }
 }
 
 class AuthService {
@@ -37,8 +60,9 @@ class AuthService {
         googleProvider.addScope('email');
         googleProvider.setCustomParameters({'prompt': 'select_account'});
 
+        // Sempre usa signInWithPopup no Flutter Web (sem signInWithRedirect)
         final UserCredential userCredential =
-            await _auth.signInWithPopup(googleProvider);
+            await FirebaseAuth.instance.signInWithPopup(googleProvider);
 
         if (userCredential.user != null) {
           await createOrUpdateUserProfile(userCredential.user!);
@@ -67,22 +91,33 @@ class AuthService {
         return AuthResult(user: userCredential.user);
       }
     } on FirebaseAuthException catch (e) {
-      return AuthResult(errorMessage: _mapGoogleWebOrAuthError(e.code, e.message));
+      return AuthResult(
+        errorCode: e.code,
+        rawErrorMessage: e.message,
+        errorMessage: _mapGoogleWebOrAuthError(e.code, e.message),
+      );
     } catch (e) {
-      final raw = e.toString().toLowerCase();
+      final rawText = e.toString();
+      final raw = rawText.toLowerCase();
       if (raw.contains('invalid-action') || raw.contains('/__/auth/handler')) {
-        return const AuthResult(
+        return AuthResult(
+          errorCode: 'invalid-action',
+          rawErrorMessage: rawText,
           errorMessage:
               'O domínio de autenticação Web (/__/auth/handler) retornou ação inválida. Use e-mail e senha ou verifique FIREBASE_AUTH_DOMAIN.',
         );
       }
       if (raw.contains('popup_blocked') || raw.contains('popup-blocked')) {
-        return const AuthResult(
+        return AuthResult(
+          errorCode: 'popup-blocked',
+          rawErrorMessage: rawText,
           errorMessage:
               'O navegador bloqueou a janela de login do Google. Libere pop-ups para este site ou entre com e-mail e senha.',
         );
       }
-      return const AuthResult(
+      return AuthResult(
+        errorCode: 'google-signin-error',
+        rawErrorMessage: rawText,
         errorMessage:
             'Não foi possível concluir o login com Google. Tente novamente ou use e-mail e senha.',
       );
