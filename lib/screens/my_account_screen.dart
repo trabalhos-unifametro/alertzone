@@ -3,6 +3,7 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:alertzone/service/auth_service.dart';
+import '../components/theme_selector.dart';
 
 class MyAccountScreen extends StatefulWidget {
   const MyAccountScreen({super.key});
@@ -195,7 +196,9 @@ class _MyAccountScreenState extends State<MyAccountScreen> {
           _buildEditableField(label: 'Telefone', controller: _phoneController, hint: '(##) # ####-####', keyboardType: TextInputType.phone),
           _buildEditableField(label: 'Contato', controller: _contactController, hint: 'Campo livre'),
 
-          const SizedBox(height: 30),
+          const ThemeSelectorCard(),
+
+          const SizedBox(height: 20),
 
           ElevatedButton.icon(
             onPressed: _isLoading ? null : _saveUserData,

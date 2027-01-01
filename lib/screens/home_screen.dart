@@ -1,3 +1,5 @@
+import 'package:alertzone/theme/map_styles.dart';
+import 'package:alertzone/theme/theme_controller.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
@@ -11,7 +13,7 @@ class HomeScreen extends StatefulWidget {
   State<HomeScreen> createState() => _HomeScreenState();
 }
 
-class _HomeScreenState extends State<HomeScreen> {
+class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
   GoogleMapController? mapController;
 
   static const LatLng _fortalezaLocation = LatLng(-3.732778, -38.526944);
@@ -31,8 +33,30 @@ class _HomeScreenState extends State<HomeScreen> {
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addObserver(this);
+    themeController.addListener(_onThemeChanged);
     _determinePosition();
-    // _loadMapElements();
+  }
+
+  @override
+  void dispose() {
+    themeController.removeListener(_onThemeChanged);
+    WidgetsBinding.instance.removeObserver(this);
+    super.dispose();
+  }
+
+  void _onThemeChanged() {
+    if (mounted) {
+      setState(() {});
+    }
+  }
+
+  @override
+  void didChangePlatformBrightness() {
+    super.didChangePlatformBrightness();
+    if (themeController.themeMode == ThemeMode.system && mounted) {
+      setState(() {});
+    }
   }
 
   Future<void> _determinePosition() async {
@@ -316,6 +340,8 @@ class _HomeScreenState extends State<HomeScreen> {
 
   Widget _buildOccurrencesBottomSheet(BuildContext context, MapItemData data) {
     final Occurrence mainOccurrence = data.occurrences.first;
+    final colorScheme = Theme.of(context).colorScheme;
+    final double bottomInset = MediaQuery.of(context).viewPadding.bottom;
 
     String displayAddress = "${mainOccurrence.street}";
     if (mainOccurrence.number.isNotEmpty) {
@@ -327,54 +353,77 @@ class _HomeScreenState extends State<HomeScreen> {
 
     return Container(
       decoration: BoxDecoration(
-        color: Theme.of(context).canvasColor,
+        color: colorScheme.surface,
         borderRadius: const BorderRadius.only(
           topLeft: Radius.circular(20),
           topRight: Radius.circular(20),
         ),
       ),
-      padding: const EdgeInsets.all(20),
-      child: SingleChildScrollView(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: <Widget>[
-            Text(
-              data.title,
-              style: TextStyle(fontSize: 22, fontWeight: FontWeight.bold, color: Colors.blue.shade800),
-            ),
-            const SizedBox(height: 15),
+      child: SafeArea(
+        top: false,
+        bottom: true,
+        child: SingleChildScrollView(
+          padding: EdgeInsets.fromLTRB(20, 20, 20, 24 + bottomInset),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: <Widget>[
+              Text(
+                data.title,
+                style: TextStyle(
+                  fontSize: 22,
+                  fontWeight: FontWeight.bold,
+                  color: colorScheme.primary,
+                ),
+              ),
+              const SizedBox(height: 15),
 
-            Text(
-              "📍 Endereço Principal do ${data.occurrences.length > 1 ? 'Ponto/Área' : 'Local'}",
-              style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: Colors.grey.shade700),
-            ),
-            const SizedBox(height: 8),
+              Text(
+                "📍 Endereço Principal do ${data.occurrences.length > 1 ? 'Ponto/Área' : 'Local'}",
+                style: TextStyle(
+                  fontSize: 18,
+                  fontWeight: FontWeight.bold,
+                  color: colorScheme.onSurfaceVariant,
+                ),
+              ),
+              const SizedBox(height: 8),
 
-            Text(displayAddress, style: const TextStyle(fontSize: 16)),
+              Text(
+                displayAddress,
+                style: TextStyle(fontSize: 16, color: colorScheme.onSurface),
+              ),
 
-            Text(cityStateCep, style: const TextStyle(fontSize: 16)),
+              Text(
+                cityStateCep,
+                style: TextStyle(fontSize: 16, color: colorScheme.onSurface),
+              ),
 
-            const SizedBox(height: 25),
+              const SizedBox(height: 25),
 
-            Text(
-              "🚨 Ocorrências Encontradas (${data.occurrences.length})",
-              style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: Colors.grey.shade700),
-            ),
-            const SizedBox(height: 10),
+              Text(
+                "🚨 Ocorrências Encontradas (${data.occurrences.length})",
+                style: TextStyle(
+                  fontSize: 18,
+                  fontWeight: FontWeight.bold,
+                  color: colorScheme.onSurfaceVariant,
+                ),
+              ),
+              const SizedBox(height: 10),
 
-            ...data.occurrences.map((occurrence) {
-              return _buildOccurrenceCard(context, occurrence);
-            }).toList(),
+              ...data.occurrences.map((occurrence) {
+                return _buildOccurrenceCard(context, occurrence);
+              }).toList(),
 
-            const SizedBox(height: 50),
-          ],
+              const SizedBox(height: 16),
+            ],
+          ),
         ),
       ),
     );
   }
 
   Widget _buildOccurrenceCard(BuildContext context, Occurrence occurrence) {
+    final colorScheme = Theme.of(context).colorScheme;
     String displayAddress = "${occurrence.street}";
     if (occurrence.number.isNotEmpty) {
       displayAddress += ", N° ${occurrence.number}";
@@ -386,9 +435,9 @@ class _HomeScreenState extends State<HomeScreen> {
       child: Container(
         padding: const EdgeInsets.all(12),
         decoration: BoxDecoration(
-            color: Colors.grey.shade100,
-            borderRadius: BorderRadius.circular(10),
-            border: Border.all(color: Colors.grey.shade300)
+          color: colorScheme.surfaceContainerHighest.withOpacity(0.55),
+          borderRadius: BorderRadius.circular(10),
+          border: Border.all(color: colorScheme.outlineVariant),
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -396,14 +445,20 @@ class _HomeScreenState extends State<HomeScreen> {
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                Text(
-                  "Data/horário: ${occurrence.date} às ${occurrence.time}",
-                  style: const TextStyle(fontWeight: FontWeight.bold),
+                Flexible(
+                  child: Text(
+                    "Data/horário: ${occurrence.date} às ${occurrence.time}",
+                    style: TextStyle(
+                      fontWeight: FontWeight.bold,
+                      color: colorScheme.onSurface,
+                    ),
+                  ),
                 ),
+                const SizedBox(width: 8),
                 Container(
                   padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                   decoration: BoxDecoration(
-                    color: occurrence.hasBo ? Colors.green : Colors.red,
+                    color: occurrence.hasBo ? Colors.green.shade700 : Colors.red.shade700,
                     borderRadius: BorderRadius.circular(5),
                   ),
                   child: Text(
@@ -413,25 +468,50 @@ class _HomeScreenState extends State<HomeScreen> {
                 ),
               ],
             ),
-            const Divider(height: 15, color: Colors.grey),
-            Text("Local: $displayAddress", style: const TextStyle(fontSize: 14)),
-            const Divider(height: 15, color: Colors.grey),
+            Divider(height: 15, color: colorScheme.outlineVariant),
+            Text(
+              "Local: $displayAddress",
+              style: TextStyle(fontSize: 14, color: colorScheme.onSurface),
+            ),
+            Divider(height: 15, color: colorScheme.outlineVariant),
             if (occurrence.busLine != null && occurrence.busLine!.isNotEmpty)
               Padding(
                 padding: const EdgeInsets.only(bottom: 8.0),
                 child: Row(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    const Text("🚌 Linha/ônibus: ", style: TextStyle(fontWeight: FontWeight.bold)),
-                    Expanded(child: Text(occurrence.busLine!)),
+                    Text(
+                      "🚌 Linha/ônibus: ",
+                      style: TextStyle(
+                        fontWeight: FontWeight.bold,
+                        color: colorScheme.onSurface,
+                      ),
+                    ),
+                    Expanded(
+                      child: Text(
+                        occurrence.busLine!,
+                        style: TextStyle(color: colorScheme.onSurface),
+                      ),
+                    ),
                   ],
                 ),
               ),
             Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const Text("📝 Descrição: ", style: TextStyle(fontWeight: FontWeight.bold)),
-                Expanded(child: Text(occurrence.description)),
+                Text(
+                  "📝 Descrição: ",
+                  style: TextStyle(
+                    fontWeight: FontWeight.bold,
+                    color: colorScheme.onSurface,
+                  ),
+                ),
+                Expanded(
+                  child: Text(
+                    occurrence.description,
+                    style: TextStyle(color: colorScheme.onSurface),
+                  ),
+                ),
               ],
             ),
           ],
@@ -487,8 +567,11 @@ class _HomeScreenState extends State<HomeScreen> {
 
   Widget _buildGoogleMap({required Set<Marker> markers, required Set<Polygon> polygons}) {
     final double bottomInset = MediaQuery.of(context).viewPadding.bottom;
+    final bool isDark = themeController.isDarkEffective(context);
+
     return GoogleMap(
       onMapCreated: _onMapCreated,
+      style: MapStyles.styleForBrightness(isDark),
       initialCameraPosition: _currentPosition != null
           ? CameraPosition(target: _currentPosition!, zoom: 12.0)
           : _initialCameraPosition,

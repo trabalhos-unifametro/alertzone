@@ -147,7 +147,7 @@ class _OcurrenceCardState extends State<OcurrenceCard> {
             height: _isExpanded ? 55 : 0,
             margin: const EdgeInsets.only(bottom: 15),
             decoration: BoxDecoration(
-              color: Colors.grey.shade100,
+              color: Theme.of(context).colorScheme.surfaceContainerHighest,
               borderRadius: const BorderRadius.only(
                 bottomLeft: Radius.circular(10),
                 bottomRight: Radius.circular(10),

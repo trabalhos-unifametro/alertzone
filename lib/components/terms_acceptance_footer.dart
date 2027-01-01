@@ -31,10 +31,11 @@ class TermsAcceptanceFooter extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final double bottomInset = MediaQuery.of(context).viewPadding.bottom;
+    final colorScheme = Theme.of(context).colorScheme;
 
     return Container(
       decoration: BoxDecoration(
-        color: Theme.of(context).colorScheme.surfaceVariant.withOpacity(0.95),
+        color: colorScheme.surface.withOpacity(0.96),
         borderRadius: const BorderRadius.only(
           topLeft: Radius.circular(16.0),
           topRight: Radius.circular(16.0),
@@ -65,9 +66,9 @@ class TermsAcceptanceFooter extends StatelessWidget {
                 alignment: WrapAlignment.center,
                 crossAxisAlignment: WrapCrossAlignment.center,
                 children: [
-                  const Text(
+                  Text(
                     'Ao prosseguir, você concorda com a nossa ',
-                    style: TextStyle(fontSize: 12, color: Colors.black87),
+                    style: TextStyle(fontSize: 12, color: colorScheme.onSurface),
                   ),
                   InkWell(
                     onTap: () => _launchUrl('politica-e-privacidade.pdf', context),
@@ -75,14 +76,14 @@ class TermsAcceptanceFooter extends StatelessWidget {
                       'Política de Privacidade',
                       style: TextStyle(
                         fontSize: 12,
-                        color: Theme.of(context).colorScheme.primary,
+                        color: colorScheme.primary,
                         decoration: TextDecoration.underline,
                       ),
                     ),
                   ),
-                  const Text(
+                  Text(
                     ' e nossos ',
-                    style: TextStyle(fontSize: 12, color: Colors.black87),
+                    style: TextStyle(fontSize: 12, color: colorScheme.onSurface),
                   ),
                   InkWell(
                     onTap: () => _launchUrl('termos-de-servico.pdf', context),
@@ -90,12 +91,12 @@ class TermsAcceptanceFooter extends StatelessWidget {
                       'Termos de Serviço',
                       style: TextStyle(
                         fontSize: 12,
-                        color: Theme.of(context).colorScheme.primary,
+                        color: colorScheme.primary,
                         decoration: TextDecoration.underline,
                       ),
                     ),
                   ),
-                  const Text('.', style: TextStyle(fontSize: 12, color: Colors.black87)),
+                  Text('.', style: TextStyle(fontSize: 12, color: colorScheme.onSurface)),
                 ],
               ),
               const SizedBox(height: 12),

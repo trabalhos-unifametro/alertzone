@@ -87,9 +87,9 @@ class _LoginScreenState extends State<LoginScreen> {
                       minHeight: MediaQuery.of(context).size.height * 0.65,
                     ),
                     width: double.infinity,
-                    decoration: const BoxDecoration(
-                      color: Colors.white,
-                      borderRadius: BorderRadius.only(
+                    decoration: BoxDecoration(
+                      color: Theme.of(context).colorScheme.surface,
+                      borderRadius: const BorderRadius.only(
                         topLeft: Radius.circular(100),
                       ),
                     ),
@@ -107,7 +107,15 @@ class _LoginScreenState extends State<LoginScreen> {
                         crossAxisAlignment: CrossAxisAlignment.stretch,
                         children: <Widget>[
                           const SizedBox(height: 30),
-                          const Text('FAZER LOGIN COM', textAlign: TextAlign.center, style: TextStyle(fontSize: 20, fontWeight: FontWeight.w600, color: AppColors.primary500),),
+                          Text(
+                            'FAZER LOGIN COM',
+                            textAlign: TextAlign.center,
+                            style: TextStyle(
+                              fontSize: 20,
+                              fontWeight: FontWeight.w600,
+                              color: Theme.of(context).colorScheme.primary,
+                            ),
+                          ),
                           const SizedBox(height: 20),
 
                           MaxWidthContainerWeb(
@@ -184,8 +192,8 @@ class _LoginScreenState extends State<LoginScreen> {
                                 context.goNamed('home');
                               },
                               style: OutlinedButton.styleFrom(
-                                foregroundColor: AppColors.primary500,
-                                side: const BorderSide(color: Color(0xFF4268b3)),
+                                foregroundColor: Theme.of(context).colorScheme.primary,
+                                side: BorderSide(color: Theme.of(context).colorScheme.primary),
                                 padding: const EdgeInsets.symmetric(vertical: 20, horizontal: 15),
                                 shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
                               ),
