@@ -8,6 +8,15 @@ import 'package:image_picker/image_picker.dart';
 // import 'package:sign_in_with_apple/sign_in_with_apple.dart';
 import 'package:flutter/foundation.dart' show kIsWeb;
 
+class AuthResult {
+  final User? user;
+  final String? errorMessage;
+
+  const AuthResult({this.user, this.errorMessage});
+
+  bool get isSuccess => user != null;
+}
+
 class AuthService {
   final FirebaseAuth _auth = FirebaseAuth.instance;
   final FirebaseFirestore _firestore = FirebaseFirestore.instance;
@@ -89,6 +98,92 @@ class AuthService {
   Future<User?> signInAnonymously() async {
     final userCred = await _auth.signInAnonymously();
     return userCred.user;
+  }
+
+  String _mapFirebaseAuthError(FirebaseAuthException e) {
+    switch (e.code) {
+      case 'invalid-email':
+        return 'O endereço de e-mail informado é inválido.';
+      case 'user-disabled':
+        return 'Esta conta foi desativada. Entre em contato com o suporte.';
+      case 'user-not-found':
+      case 'wrong-password':
+      case 'invalid-credential':
+        return 'E-mail ou senha incorretos.';
+      case 'email-already-in-use':
+        return 'Já existe uma conta cadastrada com este e-mail.';
+      case 'weak-password':
+        return 'A senha é muito fraca. Utilize pelo menos 6 caracteres.';
+      case 'too-many-requests':
+        return 'Muitas tentativas seguidas. Aguarde alguns instantes e tente novamente.';
+      case 'network-request-failed':
+        return 'Sem conexão com a internet. Verifique sua rede e tente novamente.';
+      case 'operation-not-allowed':
+        return 'O login com e-mail e senha não está habilitado no Firebase Auth.';
+      default:
+        return e.message ?? 'Não foi possível concluir a autenticação. Tente novamente.';
+    }
+  }
+
+  Future<AuthResult> signInWithEmailAndPassword({
+    required String email,
+    required String password,
+  }) async {
+    try {
+      final credential = await _auth.signInWithEmailAndPassword(
+        email: email.trim(),
+        password: password,
+      );
+      final user = credential.user;
+      if (user != null) {
+        await createOrUpdateUserProfile(user);
+      }
+      return AuthResult(user: user);
+    } on FirebaseAuthException catch (e) {
+      return AuthResult(errorMessage: _mapFirebaseAuthError(e));
+    } catch (_) {
+      return const AuthResult(
+        errorMessage: 'Ocorreu um erro inesperado ao entrar. Tente novamente.',
+      );
+    }
+  }
+
+  Future<AuthResult> registerWithEmailAndPassword({
+    required String name,
+    required String email,
+    required String password,
+  }) async {
+    try {
+      final cleanName = name.trim();
+      final credential = await _auth.createUserWithEmailAndPassword(
+        email: email.trim(),
+        password: password,
+      );
+      final user = credential.user;
+      if (user != null) {
+        if (cleanName.isNotEmpty) {
+          await user.updateDisplayName(cleanName);
+          await user.reload();
+        }
+        await _firestore.collection('users').doc(user.uid).set({
+          'uid': user.uid,
+          'name': cleanName.isNotEmpty ? cleanName : 'Novo Usuário',
+          'email': user.email ?? email.trim(),
+          'phone': '',
+          'contact': '',
+          'photoUrl': user.photoURL,
+          'createdAt': FieldValue.serverTimestamp(),
+          'lastSignIn': FieldValue.serverTimestamp(),
+        }, SetOptions(merge: true));
+      }
+      return AuthResult(user: _auth.currentUser ?? user);
+    } on FirebaseAuthException catch (e) {
+      return AuthResult(errorMessage: _mapFirebaseAuthError(e));
+    } catch (_) {
+      return const AuthResult(
+        errorMessage: 'Ocorreu um erro inesperado ao cadastrar. Tente novamente.',
+      );
+    }
   }
 
   Future<void> createOrUpdateUserProfile(User user) async {

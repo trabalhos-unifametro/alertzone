@@ -76,11 +76,26 @@
     frame-src https://www.google.com https://maps.googleapis.com https://accounts.google.com https://alertzone-01.firebaseapp.com;">
 
   <!-- Favicon -->
+  <link rel="icon" type="image/svg+xml" href="favicon.svg"/>
   <link rel="icon" type="image/png" href="favicon.png"/>
   <meta name="google-signin-client_id"
       content="655969621888-9djf1guj2b5pcfr79a7t4qnaku34vj0b.apps.googleusercontent.com">
 
   <link rel="manifest" href="manifest.json">
+  <style>
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      background-color: #4268B3;
+    }
+    @media (prefers-color-scheme: dark) {
+      html, body {
+        background-color: #1A2742;
+      }
+    }
+  </style>
 </head>
 <body>
   <script src="https://maps.googleapis.com/maps/api/js?key=__MAPS_WEB_API_KEY__&libraries=places"></script>

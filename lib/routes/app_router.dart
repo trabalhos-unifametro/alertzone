@@ -43,7 +43,7 @@ final GoRouter appRouter = GoRouter(
       return '/';
     }
 
-    if (termsAccepted && isSplash) {
+    if (termsAccepted && isSplash && SplashScreen.hasCompletedInitialSplash) {
       return '/home';
     }
 
@@ -128,10 +128,15 @@ final GoRouter appRouter = GoRouter(
           name: 'home',
           path: '/home',
           pageBuilder: (context, state) {
-            return (kIsWeb || isDesktop)
-                ? NoTransitionPage(child: const HomeScreen())
-                : MaterialPage(child: const HomeScreen());
-          }
+            return CustomTransitionPage(
+              key: state.pageKey,
+              child: const HomeScreen(),
+              transitionDuration: const Duration(milliseconds: 380),
+              transitionsBuilder: (context, animation, secondaryAnimation, child) {
+                return FadeTransition(opacity: animation, child: child);
+              },
+            );
+          },
         ),
         GoRoute(
             name: 'form',
