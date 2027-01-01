@@ -179,10 +179,6 @@ class _RegisterOccurrenceScreenState extends State<RegisterOccurrenceScreen> {
       _timeController.text = _selectedTime!.format(context);
     }
 
-    if (_cepController.text.isNotEmpty) {
-      _cepValidated = true;
-    }
-
     setState(() {});
   }
 
