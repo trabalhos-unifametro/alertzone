@@ -24,22 +24,18 @@ class _SplashScreenState extends State<SplashScreen>
   bool _isChecking = true;
 
   late final AnimationController _controller;
-  late final Animation<double> _fadeAnimation;
-  late final Animation<double> _scaleAnimation;
+  late final Animation<double> _spinnerFadeAnimation;
 
   @override
   void initState() {
     super.initState();
     _controller = AnimationController(
       vsync: this,
-      duration: const Duration(milliseconds: 700),
+      duration: const Duration(milliseconds: 450),
     );
-    _fadeAnimation = CurvedAnimation(
+    _spinnerFadeAnimation = CurvedAnimation(
       parent: _controller,
       curve: Curves.easeOutCubic,
-    );
-    _scaleAnimation = Tween<double>(begin: 0.90, end: 1.0).animate(
-      CurvedAnimation(parent: _controller, curve: Curves.easeOutCubic),
     );
     _controller.forward();
     _bootstrapApp();
@@ -100,9 +96,8 @@ class _SplashScreenState extends State<SplashScreen>
   Widget build(BuildContext context) {
     final Brightness brightness = Theme.of(context).brightness;
     final bool isDark = brightness == Brightness.dark;
-    final Color bgColor = isDark
-        ? const Color(0xFF1A2742)
-        : const Color(0xFF4268B3);
+    final Color bgColor =
+        isDark ? const Color(0xFF1A2742) : const Color(0xFF4268B3);
     final SystemUiOverlayStyle overlayStyle =
         AppTheme.overlayStyleFor(brightness);
 
@@ -114,39 +109,35 @@ class _SplashScreenState extends State<SplashScreen>
         child: Scaffold(
           backgroundColor: bgColor,
           body: Stack(
+            fit: StackFit.expand,
             children: <Widget>[
               Center(
-                child: FadeTransition(
-                  opacity: _fadeAnimation,
-                  child: ScaleTransition(
-                    scale: _scaleAnimation,
-                    child: Column(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      mainAxisSize: MainAxisSize.min,
-                      children: <Widget>[
-                        Image.asset(
-                          'assets/images/splash-logo.png',
-                          width: 170,
-                          height: 170,
-                          fit: BoxFit.contain,
+                child: Image.asset(
+                  'assets/images/splash-logo.png',
+                  width: 176,
+                  height: 176,
+                  fit: BoxFit.contain,
+                  filterQuality: FilterQuality.high,
+                  gaplessPlayback: true,
+                ),
+              ),
+              if (_isChecking)
+                Center(
+                  child: Transform.translate(
+                    offset: const Offset(0, 124),
+                    child: FadeTransition(
+                      opacity: _spinnerFadeAnimation,
+                      child: const SizedBox(
+                        width: 24,
+                        height: 24,
+                        child: CircularProgressIndicator(
+                          strokeWidth: 2.2,
+                          color: Colors.white,
                         ),
-                        if (_isChecking)
-                          const Padding(
-                            padding: EdgeInsets.only(top: 24.0),
-                            child: SizedBox(
-                              width: 24,
-                              height: 24,
-                              child: CircularProgressIndicator(
-                                strokeWidth: 2.2,
-                                color: Colors.white,
-                              ),
-                            ),
-                          ),
-                      ],
+                      ),
                     ),
                   ),
                 ),
-              ),
               if (!_termsAccepted && !_isChecking)
                 Align(
                   alignment: Alignment.bottomCenter,
